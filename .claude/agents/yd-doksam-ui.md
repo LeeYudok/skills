@@ -1,1 +1,0 @@
-../../skills/yd-doksam-ui/agents/claude.md
