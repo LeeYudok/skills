@@ -29,7 +29,7 @@ metadata:
 여러 에이전트가 동시에 지휘하면 서로의 작업을 덮어쓴다. 그래서 `coord.json` 의 **단일 지휘권 리스**를
 먼저 잡는다. 리스와 CAS 는 같은 파일의 전용 flock 으로 처리된다.
 
-`a2a_coordinator_lease` (CLI `a2a-acp-bridge coord`) 로 조회·선점·갱신·이양한다.
+`a2a_coordinator_lease` (CLI `dok3-orchestrator coord`) 로 조회·선점·갱신·이양한다.
 
 - `status`: 현재 리스와 `vacant`/`active`/`expired`/`handed_off` 를 본다. 리스가 없으면 `vacant` 다.
 - `claim`: `expected_term` 이 현재 term 과 같을 때만 `term + 1` 로 선점한다. 만료 전 활성 리스를
@@ -101,14 +101,26 @@ Qwen은 `~/.codex-qwen` 으로 세션이 분리되므로 메인 지휘 세션의
 내 수신함으로 돌아온다. 에이전트별 도구와 권한 모드는
 [references/a2a-acp-contract.md](references/a2a-acp-contract.md) 를 따른다.
 
-- 읽기 전용 리뷰는 샌드박스/권한을 최소로 준다(Codex `read-only`, Claude `plan`).
-- 파일 수정을 맡길 때만 `workspace-write`·`acceptEdits` 를 명시한다.
+- **기본 경로는 `a2a_delegate_to_agent` 다.** 등록된 Agent Card 의 `executor` 설정이
+  런타임과 권한 모드를 결정한다 — `agy`·`hermes` 는 ACP 상주 세션 풀, `codex` 는
+  `codex exec --json`, `claude` 는 `claude -p --output-format json`, `pi` 는
+  `pi -p --mode json --session-id`, 그 외 일반 CLI 는 `command` 실행기로 돈다.
+  셸에서는 `dok3-orchestrator ask-agent --agent <id> ...` 로 같은 경로를 쓴다.
+- 읽기 전용 리뷰는 샌드박스/권한을 최소로 준다(Codex `read-only`, Claude `plan`, Pi
+  `read-only`). 파일 수정을 맡길 때만 `workspace-write`·`acceptEdits` 를 명시한다.
+- **Pi 는 범위가 고정된 구현·테스트 작업에 적합하다.** `session_name` 을 주면
+  `agent_id·session_name·cwd` 해시에서 세션 ID 를 미리 정해 둬 같은 이름 재호출이 이전
+  세션을 이어가고, 실행이 중간에 끊기면 한 번 자동으로 이어서 완료한다(응답의
+  `recovered: true`). `--session-id` 없는 원샷이 아니라 멀티턴·재개가 기본이다.
+- **Hermes 는 ACP 카드로 상주 풀에서 돈다.** `hermes acp --accept-hooks` 를
+  `executor.type: acp` 로 등록하면 agy 와 같은 세션 풀·재연결·`acp_session_control`
+  경로를 쓴다.
 - 상태가 `completed`여도 응답이 비었거나 요청한 파일·커밋이 없으면 검증 실패로 처리한다.
 - 긴 작업은 `async` 로 던지고 `a2a_task_status`·수신함으로 회수한다.
 - 저장소를 지정하려면 `cwd` 를 그 작업의 워크트리로 준다.
-- **동적 에이전트 ID 를 직접 위임 대상으로 지정할 수 있다고 가정하지 않는다.** MCP/CLI 위임
-  경로는 등록된 Agent Card를 따른다. MCP `a2a_delegate_to_agent`는 `agy`·`codex`·`claude`·`hermes`·`pi`를 받는다. `codex-glm`·`codex-deepseek`
-  같은 동적 ID 는 발견·보드 메시지에는 보이지만, 직접 실행하려면 CLI에서
+- **동적 에이전트 ID 를 직접 위임 대상으로 지정할 수 있다고 가정하지 않는다.** 위임 경로는
+  등록된 Agent Card 를 따른다. `codex-glm`·`codex-deepseek` 같은 동적 Codex 카드는
+  발견·보드 메시지에는 보이지만, 직접 실행하려면 CLI에서
   `A2A_CODEX_COMMAND=codex-deepseek` 처럼 래퍼를 지정한다. 이때 결과의 `agent` 는 여전히
   `codex` 로 기록되므로 DAG·증거에는 실제 실행 명령과 반환된 에이전트 ID 를 구분해 적는다.
 
@@ -159,6 +171,11 @@ python3 <스킬경로>/scripts/check_task_dag.py <dag.json> --root <워크스페
 
 ## Learned warnings
 
+- (2026-11-29) 브리지에 Hermes ACP·Pi 실행기와 공통 위임 경로(`a2a_delegate_to_agent`·
+  `ask-agent`)가 붙은 뒤에도 스킬이 "동적 ID 는 직접 실행 불가, 실행기는
+  `agy`·`codex`·`claude` 뿐" 이라는 옛 계약을 남겨 뒀다. 실행기 종류는 등록 카드의
+  `executor` 설정이 결정하고, Pi 는 원샷이 아니라 멀티턴·재개 러너다 — 계약 문서와
+  단언 테스트로 박았다(agents-scaffold#165 → 이 이슈).
 - (2026-11-22) 작업을 끝낸 에이전트를 풀에 반환하지 않고 묶어 둬서, 콘솔(`/a2a`)에 유령
   세션(`codex-glm-2..6`·`codex-llmgw-*` `stale`)이 쌓였다. 그래서 `pool` 목록과 반환 규칙을
   §3 에 넣고, `check_task_dag.py` 가 이를 검사하게 했다.
