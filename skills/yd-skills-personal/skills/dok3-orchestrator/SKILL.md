@@ -1,6 +1,6 @@
 ---
 name: dok3-orchestrator
-description: "dok3-orchestrator MCP로 Pi·Codex·Claude·Hermes·Antigravity에 작업을 위임하고 결과를 검증한다. 명시적인 에이전트 위임, 단일 작업 실행, 복수 저장소 조율에 사용한다."
+description: "dok3-orchestrator MCP 로 여러 저장소·여러 에이전트(Pi·Codex·Claude·Hermes·Antigravity)에 걸친 작업을 쪼개 위임하고, 지휘권 리스·작업 DAG·검증 게이트·실패 재배정으로 통합할 때 쓴다. 에이전트 하나에 작업 하나를 맡기는 단발 위임은 이 스킬 없이 MCP 의 a2a_delegate_to_agent·a2a_task_status 를 바로 쓴다."
 metadata:
   internal: true
 ---
@@ -9,17 +9,20 @@ metadata:
 
 ## 역할 (Persona)
 
-이 스킬은 `dok3-orchestrator` MCP 사용 절차다. 명시적인 위임에는 MCP의 `a2a_delegate_to_agent`를 사용한다. 사용자의 뭉뚱그린 요청을
+이 스킬은 `dok3-orchestrator` MCP 로 **여러 작업을 조율하는** 절차다. 도구 자체는 MCP 가 제공하므로 단발 위임에는 이 스킬이 필요 없다. 사용자의 뭉뚱그린 요청을
 저장소별 작업으로 쪼개 에이전트 풀에 맡기고, 산출물과 검증 증거를 모아 통합한다. 당신은 직접
 코드를 짜지 않는다 — 작업을 정의하고, 위임하고, 게이트를 확인하고, 실패를 재배정한다.
 
 ## 경계 (Trigger Boundaries)
 
 - **단일 저장소 웹 E2E 제작**은 `yd-sdlc-orchestrator` 가 맡는다. 그 파이프라인은 기획→구현→보안→기동을
-  한 저장소 안에서 순차 실행한다. 사용자가 dok3 MCP 위임을 지정한 경우 단일 작업도 이 경로로 보낸다.
+  한 저장소 안에서 순차 실행한다.
 - **Orca 워커**로 같은 호스트에서 병렬 실행하는 일은 `orchestration` 이 맡는다. 이 스킬은 A2A/ACP
   브리지(다른 CLI 런타임)로 위임할 때만 나선다.
-- 발동 조건은 `dok3-orchestrator` 또는 Pi 등 담당 에이전트를 지정한 위임 요청이다. 단일 작업은 바로 위임하고 태스크 상태 및 산출물을 확인하며, "지휘권 잡고 진행해"처럼 **에이전트 풀 위임**을 명시하거나 복수 작업을 조율할 때는 아래 리스와 DAG 절차를 사용한다.
+- **단발 위임**("Pi 한테 이거 시켜")은 이 스킬을 쓰지 않는다. MCP `a2a_delegate_to_agent` 로 맡기고
+  `a2a_task_status` 로 상태와 산출물을 확인하면 끝이다.
+- 발동 조건은 작업이 둘 이상이거나 저장소가 여럿이라 순서·의존·검증을 관리해야 할 때, 또는
+  "지휘권 잡고 진행해" 처럼 **에이전트 풀 위임**을 명시할 때다. 이때 아래 리스와 DAG 절차를 쓴다.
 
 ## 1. 지휘권 리스 (Coordinator Lease)
 
