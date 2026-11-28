@@ -78,6 +78,28 @@ DAG 최상위에는 지금 새 작업을 받을 수 있는 에이전트 목록(`
 - 실패·타임아웃·할당량 초과로 끝난 작업의 에이전트도 실패를 기록한 뒤 곧바로 풀에 반환한다 —
   그래야 다음 작업에 재배정할 수 있다(§6).
 
+### 가용성 축 (availability)
+
+에이전트의 **새 작업 수용 여부**는 작업 `state`(활동 상태)와 **분리된 가용성 축**으로 다룬다.
+`availability`(`available`·`limited`·`unavailable`·`unknown`)와 `resume_at`(재개 예정 시각),
+`status_reason`(제한 사유), `availability_updated_at`(갱신 시각), `coordinator_capable`은
+작업 상태와 다른 필드다 — 한 에이전트가 `limited`(한도 제한)이면서 `done` 작업을 반환했을 수
+있다. 브리지 모니터 스냅샷·`agents.json` 의 에이전트 카드에서 읽는다.
+
+- **`available`**: 새 작업을 받을 수 있다. 풀에 넣을 수 있다.
+- **`limited`**: 재개 시각(`resume_at`)이 지났으면 다시 `available` 로 **자동 전환하지 않는다**.
+  실제 카드·스냅샷을 확인해 새 작업을 받을 수 있는지 확인한 뒤(`확인 필요`) 풀에 넣는다.
+  `resume_at`이 미래인 `limited` 는 아직 새 작업을 받을 수 없다.
+- **`unavailable`**: 새 작업을 받을 수 없다. 풀에 넣지 않는다.
+- **`unknown`**: 아직 가용성을 모른다. 풀에 넣기 전에 확인한다.
+- **`coordinator_capable: false`** 인 에이전트는 지휘자(`coordinator`)가 될 수 없다.
+
+DAG 최상위에 선택적으로 `availability` 지도를 둘 수 있다 — 키는 에이전트 ID, 값은
+`{availability, resume_at?, status_reason?, availability_updated_at?, coordinator_capable?}`.
+`check_task_dag.py` 는 가용성이 `unavailable`이거나 미래 `resume_at`을 가진 `limited` 에이전트가
+풀에 있는지, `coordinator_capable: false` 인 에이전트가 지휘자인지 판정한다. 에이전트 카드가
+바뀌면 재개 시각과 사유를 확인한 뒤 풀·DAG 를 갱신한다.
+
 ### `codex-qwen` 배치 기준
 
 `codex-qwen` 은 초기에는 주 지휘자로 세우지 않고 독립 실행자·2차 리뷰어로 배치한다.
@@ -176,6 +198,10 @@ python3 <스킬경로>/scripts/check_task_dag.py <dag.json> --root <워크스페
   `agy`·`codex`·`claude` 뿐" 이라는 옛 계약을 남겨 뒀다. 실행기 종류는 등록 카드의
   `executor` 설정이 결정하고, Pi 는 원샷이 아니라 멀티턴·재개 러너다 — 계약 문서와
   단언 테스트로 박았다(agents-scaffold#165 → 이 이슈).
+- (2026-11-29) 에이전트가 `limited`(한도 도달)인데도 작업 상태만 보고 풀에 넣어 새 작업을
+  받아줄 수 있는 에이전트로 착각했다. `resume_at`이 지나면 자동 `available` 로 바꾸는 실수를
+  막으려고 가용성(`availability`)을 작업 `state` 와 분리하고, 풀·지휘자 규칙과
+  `check_task_dag.py` 의 교차 판정으로 박았다(agents-scaffold#163 → 이 이슈).
 - (2026-11-22) 작업을 끝낸 에이전트를 풀에 반환하지 않고 묶어 둬서, 콘솔(`/a2a`)에 유령
   세션(`codex-glm-2..6`·`codex-llmgw-*` `stale`)이 쌓였다. 그래서 `pool` 목록과 반환 규칙을
   §3 에 넣고, `check_task_dag.py` 가 이를 검사하게 했다.
