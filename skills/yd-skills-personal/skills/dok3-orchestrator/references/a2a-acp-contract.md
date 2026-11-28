@@ -1,6 +1,6 @@
 # A2A/ACP 운영 계약 (a2a-acp-bridge)
 
-이 문서는 `yd-a2a-orchestrator` 가 지휘할 때 따르는 `a2a-acp-bridge` 의 실제 동작 계약을 적는다.
+이 문서는 `dok3-orchestrator` 가 지휘할 때 따르는 `a2a-acp-bridge` 의 실제 동작 계약을 적는다.
 원본은 브리지 레포의 `README.md`(절 번호로 인용)와 `AGENTS.md` 이며, 여기에는 지휘자가 매번
 확인해야 하는 사실만 추린다. 브리지 바이너리·레포가 바뀌면 원본을 먼저 본다.
 
@@ -63,8 +63,8 @@ a2a-acp-bridge coord handoff -agent codex -to codex-glm
 `user` 순으로 정한다. **발신자를 밝혀 위임하면 응답(`reply`)이 그 발신자의 수신함으로 돌아온다.**
 
 동적 에이전트 ID(`codex-glm`·`codex-deepseek` 등)는 `agents.json` 발견·보드 메시지·수신함에는
-참여하지만, MCP/CLI 위임 도구가 그 ID를 직접 실행 대상으로 받는 것은 아니다. 현재 위임 도구는
-`agy`·`codex`·`claude` 세 런타임 경로를 제공한다. 동적 Codex 래퍼를 실제로 실행하려면 CLI에서
+참여하지만, 동적 ID의 실행 가능 여부는 등록된 Agent Card와 도구 스키마를 확인한다. MCP
+`a2a_delegate_to_agent`는 `agy`·`codex`·`claude`·`hermes`·`pi`를 받는다. 동적 Codex 래퍼를 실제로 실행하려면 CLI에서
 `A2A_CODEX_COMMAND=codex-deepseek ask-codex ...` 처럼 명령을 재정의한다. 이 호출의 결과는
 `agent: codex` 로 반환되므로, 작업 DAG와 검증 증거에는 반환된 `codex`와 실제 래퍼
 `codex-deepseek`를 구분해 기록한다.
@@ -73,6 +73,7 @@ a2a-acp-bridge coord handoff -agent codex -to codex-glm
 
 | 도구 | CLI | 런타임 | 기본 권한 |
 | :--- | :--- | :--- | :--- |
+| `a2a_delegate_to_agent` | Agent Card 참조 | 등록된 실행기. Pi는 `agent_id: pi` | 호출에서 작업 범위에 맞춰 지정 |
 | `acp_delegate_to_agy` | `ask-agy` | `agy acp` 상주 세션 풀 | `-mode auto` (상주, `session/cancel`·`set_mode`·`set_model`) |
 | `a2a_delegate_to_codex` | `ask-codex` | `codex exec --json` | 새 실행 `workspace-write`, 재개 `read-only` |
 | `a2a_delegate_to_claude` | `ask-claude` | `claude -p --output-format json` | `plan`(읽기 전용) |
