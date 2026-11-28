@@ -61,10 +61,18 @@ nodes:
   type: bash-script
   label: 'commit-msg hook: [<model>] <type>: <desc> (#N) and agent author rules'
   path: scripts/commit-msg.sh
+- id: skill-tests
+  type: bash-script
+  label: 'Runs each skill tests/test_*.py with unittest, one skill at a time'
+  path: scripts/run-skill-tests.sh
 - id: ci-test
   type: github-workflow
-  label: 'shellcheck + installer tests + AGENTS.yaml check on PR and main push'
+  label: 'shellcheck + Go writing checker + skill tests + installer tests + AGENTS.yaml check on PR and main push'
   path: .github/workflows/test.yml
+- id: ci-skill-claims
+  type: github-workflow
+  label: 'Path-filtered claim workflows that install the real tool (PostgreSQL, Oracle, Go, React, TS, Chrome layout, AGENTS.yaml) and run without skips'
+  path: .github/workflows/skills-pg.yml
 - id: rt-claude
   type: runtime
   label: 'Claude Code reads ~/.claude/skills'
@@ -96,6 +104,8 @@ edges:
 - {from: installer, to: rt-agy, kind: symlinks}
 - {from: installer-tests, to: installer, kind: tests}
 - {from: ci-test, to: installer-tests, kind: runs}
+- {from: ci-test, to: skill-tests, kind: runs}
+- {from: ci-skill-claims, to: skills-yd, kind: verifies}
 - {from: ci-test, to: agents-yaml-check, kind: runs}
 - {from: consumer-scaffold, to: skills-core, kind: syncs}
 - {from: consumer-dotfiles, to: installer, kind: runs}
@@ -106,6 +116,7 @@ commands:
   list: 'scripts/install-skills.sh --personal --list'
   uninstall: 'scripts/install-skills.sh --personal --with-agent --uninstall'
   test: 'bash tests/test_install_skills.sh'
+  test_skills: 'scripts/run-skill-tests.sh [스킬명 ...]'
   check_agents_yaml: 'scripts/check-agents-yaml.sh'
   install_hook: 'ln -sf ../../scripts/commit-msg.sh .git/hooks/commit-msg'
 
