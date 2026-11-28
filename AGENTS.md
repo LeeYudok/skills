@@ -38,4 +38,4 @@
 
 - 이슈 먼저 → `batch/claude-<YYYYMMDD>-<8자리 hex>` 브랜치 → PR(`Closes #N`) → merge commit(squash 금지).
 - 커밋 제목은 `[<model>] <type>: <desc> (#N)`. 에이전트 커밋은 `-c user.name=claude-ai -c user.email=claude-ai@doksam.com`. hook 설치: `ln -sf ../../scripts/commit-msg.sh .git/hooks/commit-msg`.
-- 스킬을 고친 뒤 `bash tests/test_install_skills.sh` 를 돌린다. 머지 뒤 agents-scaffold 동기화는 그쪽 `Sync skills` 워크플로가 PR 로 연다.
+- 스킬을 고친 뒤 `scripts/run-skill-tests.sh <스킬명>` 과 `bash tests/test_install_skills.sh` 를 돌린다. CI 는 같은 두 가지와, 실제 DB·Go·React·브라우저를 까는 `skills-*.yml`(경로 필터)을 돌린다. 머지 뒤 agents-scaffold 동기화는 그쪽 `Sync skills` 워크플로가 PR 로 연다.
