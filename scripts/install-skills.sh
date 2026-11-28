@@ -57,7 +57,7 @@ for sdir, adir_src in groups:
         real = os.path.join(sdir, name)
         if not os.path.isfile(os.path.join(real, "SKILL.md")):
             continue
-        if not (name.startswith("yd-") or name in MERGED):
+        if not (name.startswith("yd-") or name in MERGED or (personal and name == "dok3-orchestrator")):
             continue
         # 스킬 폴더 자체를 원본에 거는 폴더 링크다. SKILL.md 는 실제 파일로 보인다 —
         # Codex 는 심링크된 SKILL.md 파일을 건너뛰기 때문이다(#181).

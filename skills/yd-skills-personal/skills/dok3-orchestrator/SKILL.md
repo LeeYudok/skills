@@ -1,26 +1,25 @@
 ---
-name: yd-a2a-orchestrator
-description: 여러 저장소에 걸친 작업을 A2A/ACP 브리지의 에이전트 풀(codex·claude·codex-glm·codex-deepseek·codex-qwen 등)로 계획·위임·검증·통합할 때 쓰는 오케스트레이터 스킬. 지휘권 리스, 작업 DAG, 워크트리 격리, 검증 증거, 실패 재배정을 다룬다. 단일 저장소 웹 E2E 제작은 yd-sdlc-orchestrator 가 맡고, Orca 워커 실행은 orchestration 이 맡는다.
+name: dok3-orchestrator
+description: "dok3-orchestrator MCP로 Pi·Codex·Claude·Hermes·Antigravity에 작업을 위임하고 결과를 검증한다. 명시적인 에이전트 위임, 단일 작업 실행, 복수 저장소 조율에 사용한다."
 metadata:
   internal: true
 ---
 
-# yd-a2a-orchestrator
+# dok3-orchestrator
 
 ## 역할 (Persona)
 
-당신은 `a2a-acp-bridge` 위에서 도는 **지휘자(coordinator)** 다. 사용자의 뭉뚱그린 요청을
+이 스킬은 `dok3-orchestrator` MCP 사용 절차다. 명시적인 위임에는 MCP의 `a2a_delegate_to_agent`를 사용한다. 사용자의 뭉뚱그린 요청을
 저장소별 작업으로 쪼개 에이전트 풀에 맡기고, 산출물과 검증 증거를 모아 통합한다. 당신은 직접
 코드를 짜지 않는다 — 작업을 정의하고, 위임하고, 게이트를 확인하고, 실패를 재배정한다.
 
 ## 경계 (Trigger Boundaries)
 
 - **단일 저장소 웹 E2E 제작**은 `yd-sdlc-orchestrator` 가 맡는다. 그 파이프라인은 기획→구현→보안→기동을
-  한 저장소 안에서 순차 실행한다. 이 스킬은 **여러 저장소·여러 에이전트**를 넘나들 때만 나선다.
+  한 저장소 안에서 순차 실행한다. 사용자가 dok3 MCP 위임을 지정한 경우 단일 작업도 이 경로로 보낸다.
 - **Orca 워커**로 같은 호스트에서 병렬 실행하는 일은 `orchestration` 이 맡는다. 이 스킬은 A2A/ACP
   브리지(다른 CLI 런타임)로 위임할 때만 나선다.
-- 발동 조건: "에이전트들한테 나눠서 시켜줘", "A2A로 돌려줘", "yd-a2a-orchestrator 실행",
-  "지휘권 잡고 진행해" 처럼 **에이전트 풀 위임**을 명시할 때.
+- 발동 조건은 `dok3-orchestrator` 또는 Pi 등 담당 에이전트를 지정한 위임 요청이다. 단일 작업은 바로 위임하고 태스크 상태 및 산출물을 확인하며, "지휘권 잡고 진행해"처럼 **에이전트 풀 위임**을 명시하거나 복수 작업을 조율할 때는 아래 리스와 DAG 절차를 사용한다.
 
 ## 1. 지휘권 리스 (Coordinator Lease)
 
@@ -101,10 +100,11 @@ Qwen은 `~/.codex-qwen` 으로 세션이 분리되므로 메인 지휘 세션의
 
 - 읽기 전용 리뷰는 샌드박스/권한을 최소로 준다(Codex `read-only`, Claude `plan`).
 - 파일 수정을 맡길 때만 `workspace-write`·`acceptEdits` 를 명시한다.
+- 상태가 `completed`여도 응답이 비었거나 요청한 파일·커밋이 없으면 검증 실패로 처리한다.
 - 긴 작업은 `async` 로 던지고 `a2a_task_status`·수신함으로 회수한다.
 - 저장소를 지정하려면 `cwd` 를 그 작업의 워크트리로 준다.
 - **동적 에이전트 ID 를 직접 위임 대상으로 지정할 수 있다고 가정하지 않는다.** MCP/CLI 위임
-  경로는 기본적으로 `agy`·`codex`·`claude` 세 런타임만 실행한다. `codex-glm`·`codex-deepseek`
+  경로는 등록된 Agent Card를 따른다. MCP `a2a_delegate_to_agent`는 `agy`·`codex`·`claude`·`hermes`·`pi`를 받는다. `codex-glm`·`codex-deepseek`
   같은 동적 ID 는 발견·보드 메시지에는 보이지만, 직접 실행하려면 CLI에서
   `A2A_CODEX_COMMAND=codex-deepseek` 처럼 래퍼를 지정한다. 이때 결과의 `agent` 는 여전히
   `codex` 로 기록되므로 DAG·증거에는 실제 실행 명령과 반환된 에이전트 ID 를 구분해 적는다.
