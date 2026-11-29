@@ -54,7 +54,7 @@ ID, URL, 종료 방법을 전달한다.
 다음 형태로 호출한다.
 
 ```sh
-python3 <설치된-yd-finguard-스킬>/scripts/run_gate.py \
+python3 <설치된-dok3-finguard-스킬>/scripts/run_gate.py \
   --dir . --block-on ERROR \
   --rules <yd-finguard-repo>/rules \
   --mapping <yd-finguard-repo>/mapping/rules.yaml
