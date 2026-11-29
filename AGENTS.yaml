@@ -59,7 +59,7 @@ nodes:
   path: tests/test_install_skills.sh
 - id: agents-yaml-check
   type: bash-script
-  label: 'AGENTS.yaml validator (copied unchanged from yd-agents-yaml; needs PyYAML)'
+  label: 'AGENTS.yaml validator (copied unchanged from dok3-agents-yaml; needs PyYAML)'
   path: scripts/check-agents-yaml.sh
 - id: commit-msg-hook
   type: bash-script
