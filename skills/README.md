@@ -12,7 +12,7 @@ skills/<이름>/
 
 새 스킬은 리포의 `templates/example-skill/` 을 복제해 만들고 `skills.yaml` 에 이름을 더한다.
 
-## common — 기본 설치 (20개)
+## common — 기본 설치 (21개)
 
 | 스킬 | 에이전트 | 설명 |
 |---|---|---|
@@ -33,6 +33,7 @@ skills/<이름>/
 | [dok3-pg](dok3-pg/SKILL.md) | ○ | PostgreSQL 고유 동작(timestamptz·numeric·실행계획·잠금을 잡는 ALTER·CREATE INDEX CONCURRENTLY·VACUUM·직렬… |
 | [dok3-react](dok3-react/SKILL.md) | ○ | React 컴포넌트를 설계·구현·리팩터링하거나 상태 관리, useEffect 남용, 리렌더 성능, 접근성 문제를 다룰 때 사용한다. |
 | [dok3-sqlite](dok3-sqlite/SKILL.md) | ○ | SQLite 파일을 직접 읽고 쓰거나, 읽기 전용 조회·WAL·잠금·마이그레이션·동적 테이블명 주입 같은 SQLite 고유 문제를 다룰 때 사용한다. |
+| [dok3-system-architecture-diagram](dok3-system-architecture-diagram/SKILL.md) | — | 참조 이미지·요구사항으로 편집 가능한 시스템 구성도 SVG 를 만든다(네트워크 구역·서버·DB·연결선). |
 | [dok3-typescript](dok3-typescript/SKILL.md) | — | TypeScript 코드를 작성·리뷰할 때 타입 경계, 비동기 상태, DOM 접근, strict 설정을 점검한다. |
 | [dok3-visual-brief](dok3-visual-brief/SKILL.md) | ○ | 사업계획서·결재 문서·제안서·현황 보고를 그림 중심 한 페이지(HTML)로 만든다. |
 | [dok3-writer-kr](dok3-writer-kr/SKILL.md) | ○ | doksam 스타일 한국어 글쓰기·교정·요약 — 의미가 전달되는 논리적 단문, 번역투·군더더기 제거, 주장마다 |
