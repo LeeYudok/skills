@@ -21,6 +21,7 @@ common:
   - dok3-pg
   - dok3-react
   - dok3-sqlite
+  - dok3-system-architecture-diagram
   - dok3-typescript
   - dok3-visual-brief
   - dok3-writer-kr
