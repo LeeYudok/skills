@@ -37,7 +37,6 @@ plugins/                플러그인 매니페스트
 ## 이 리포에 두지 않는 것
 
 - **외부 스킬**(superpowers·ECC·impeccable 등): 복사·포팅하지 않는다. 필요할 때 [skills/EXTERNAL-SKILLS.md](skills/EXTERNAL-SKILLS.md) 절차로 참고하거나 잠깐 설치한다.
-- **회사 전용 `team-*` 스킬**: 공개 리포라 넣지 않는다. 비공개 GitLab 리포에 따로 둔다.
 
 ## 이력
 
