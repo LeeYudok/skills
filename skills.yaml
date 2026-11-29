@@ -44,6 +44,5 @@ personal:
 scaffold:
   - dok3-grill-me
   - dok3-review
-  - search-first
   - dok3-security-precheck
   - dok3-status
