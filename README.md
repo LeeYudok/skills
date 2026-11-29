@@ -22,7 +22,17 @@ scripts/install-skills.sh --personal --with-agent --verify
 
 [dotfiles](https://github.com/LeeYudok/dotfiles) 의 `install.sh` 도 이 리포를 받아 같은 설치를 한다. [agents-scaffold](https://github.com/LeeYudok/agents-scaffold) 는 이 리포를 동기화한 사본을 두고 플러그인으로 배포한다.
 
-구조와 작업 규칙은 [AGENTS.md](AGENTS.md).
+## 구조
+
+```
+skills/<이름>/          스킬 37개 (평탄)
+skills.yaml             그룹: common 20 · personal 12 · scaffold 5
+templates/example-skill 새 스킬 템플릿
+plugins/                플러그인 매니페스트
+.claude/agents/         짝 에이전트 원본
+```
+
+작업 규칙은 [AGENTS.md](AGENTS.md).
 
 ## 이력
 
