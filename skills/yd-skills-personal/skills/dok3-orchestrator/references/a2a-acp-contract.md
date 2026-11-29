@@ -61,6 +61,22 @@ dok3-orchestrator coord handoff -agent codex -to codex-glm
 - **각 작업은 `attempts`(시도 횟수, 최초 1회부터)를 적는다.** 최초 시도가 1이고 재배정은 최대
   3회이므로 `attempts`는 1~4다.
 
+**가용성 축.** 에이전트의 새 작업 수용 여부는 작업 `state`(활동 상태)와 분리된 가용성 필드로
+본다. `availability`(`available`·`limited`·`unavailable`·`unknown`), `resume_at`(재개 예정
+시각), `status_reason`(제한 사유), `availability_updated_at`(갱신 시각), `coordinator_capable`은
+에이전트 카드·모니터 스냅샷 필드다.
+
+- `available` → 새 작업 가능, 풀에 넣을 수 있다.
+- `limited` → `resume_at`이 미래면 아직 새 작업 불가. **`resume_at`이 지나도 자동 `available` 로
+  바꾸지 않는다** — 카드·스냅샷을 확인해 새 작업을 받을 수 있는지 확인한 뒤 풀에 넣는다(확인 필요).
+- `unavailable` → 새 작업 불가, 풀에 넣지 않는다.
+- `unknown` → 가용성 불명, 풀에 넣기 전에 확인한다.
+- `coordinator_capable: false` → 지휘자(`coordinator`)가 될 수 없다.
+
+DAG 최상위 `availability` 지도는 에이전트 ID → 위 필드 객체 매핑이다. `check_task_dag.py` 가
+`unavailable`·미래 `resume_at`인 `limited` 를 풀에 두거나 `coordinator_capable: false` 를
+지휘자로 두는 걸 판정한다(작업 `state`와 무관).
+
 발신자는 `from_agent`(CLI `-from`) → 환경변수 `A2A_AGENT_ID` → MCP `clientInfo.name` 추정 →
 `user` 순으로 정한다. **발신자를 밝혀 위임하면 응답(`reply`)이 그 발신자의 수신함으로 돌아온다.**
 
