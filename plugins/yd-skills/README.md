@@ -9,6 +9,6 @@ claude plugin marketplace add LeeYudok/agents-scaffold && claude plugin install 
 codex plugin marketplace add LeeYudok/agents-scaffold && codex plugin add yd-skills@agents-scaffold
 ```
 
-이 디렉터리의 `skills/` 는 원본 `.claude/skills/` 에서 `scripts/dev/build-plugins.py` 가 생성한 사본이다.
+플러그인의 `skills/` 는 원본 `LeeYudok/skills` 의 `skills/<이름>/`(그룹 `common`) 에서 `scripts/dev/build-plugins.py` 가 생성한 사본이다.
 여기를 직접 고치지 말고 원본을 고친 뒤 다시 생성한다(CI 가 드리프트를 막는다). 프로젝트 규칙·훅·서브에이전트는
 플러그인으로 배포되지 않는다 — 프로젝트에는 `bin/agents-scaffold.sh` 로 설치한다.

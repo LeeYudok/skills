@@ -25,7 +25,7 @@ jobs:
           cache: false
       # yd-writer-kr 테스트가 쓰는 Go 글쓰기 검사기를 먼저 만든다 (agents-scaffold bats 잡과 같음)
       - name: Build and check Go writing checker
-        working-directory: skills/yd-skills/skills/yd-writer-kr/go
+        working-directory: skills/yd-writer-kr/go
         env:
           GOTOOLCHAIN: local
           CGO_ENABLED: "0"
