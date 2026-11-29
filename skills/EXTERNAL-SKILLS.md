@@ -22,6 +22,5 @@
 | [`emilkowalski/skills`](https://github.com/emilkowalski/skills) | MIT | `break-ui` — 긴 이름·빈 값·큰 수 같은 최악 데이터로 UI 를 깨 보고 고칠 점을 보고한다 | **예외: 맥 전역 설치 중**(`~/.agents/skills/break-ui`) |
 | [`vercel-labs/skills`](https://github.com/vercel-labs/skills) | MIT | `find-skills` — 스킬 검색·설치 CLI(`npx skills`) | **예외: 맥 전역 설치 중**. 위 절차 1번에서 쓴다 |
 | [`Q00/ouroboros`](https://github.com/Q00/ouroboros) | MIT | 인터뷰로 요구사항을 다지는 에이전트 워크플로 | Claude Code 플러그인으로 설치돼 있다. 가벼운 대안은 `dok3-grill-me` |
-| [`stablyai/orca`](https://github.com/stablyai/orca) | MIT | 여러 에이전트를 함께 돌리는 orca-cli·orchestration·computer-use 스킬 | 맥 전역 lock 에 있다. 에이전트 위임은 기본으로 `dok3-orchestrator` 를 쓴다 |
 | [`morluto/rea`](https://github.com/morluto/rea) | MIT | `reverse-engineer-anything` — 바이너리·앱·웹 번들 리버스 엔지니어링(REA MCP) | **예외: 맥 전역 설치 중**. REA MCP 서버가 필요하다 |
 | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | MIT | 스킬 314·에이전트 71·커맨드 98 | 설치하지 않는다. 내부 미러 클론의 `skills/<이름>/SKILL.md` 를 읽어 그 세션에서만 따른다. 예: 코드를 짜기 전에 기존 솔루션부터 찾을 때는 `skills/search-first/SKILL.md`(옛 이 리포의 search-first 를 지우고 이걸로 대신한다) |
