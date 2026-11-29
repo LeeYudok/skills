@@ -1,6 +1,6 @@
 # skills/ — 스킬 원본
 
-스킬마다 폴더 하나(`skills/<이름>/`)를 한 단계에 평탄하게 둔다. 그룹은 루트 [`skills.yaml`](../skills.yaml) 에서만 정한다(#272).
+스킬마다 폴더 하나(`skills/<이름>/`)를 한 단계에 평탄하게 둔다. 그룹은 루트 리포 루트 `skills.yaml` 에서만 정한다(#272).
 
 ```
 skills/<이름>/
@@ -10,7 +10,7 @@ skills/<이름>/
 └── tests/        # (옵션) test_*.py, claims.json
 ```
 
-새 스킬은 [`templates/example-skill/`](../templates/example-skill/) 을 복제해 만들고 `skills.yaml` 에 이름을 더한다.
+새 스킬은 리포의 `templates/example-skill/` 을 복제해 만들고 `skills.yaml` 에 이름을 더한다.
 
 ## common — 기본 설치 (20개)
 
