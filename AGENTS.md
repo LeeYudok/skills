@@ -11,13 +11,14 @@
 
 ## 구조
 
-경로는 agents-scaffold 와 똑같이 맞춘다. 그래야 설치 스크립트를 두 리포에서 수정 없이 쓴다.
+스킬은 `skills/<이름>/` 한 단계에 평탄하게 둔다. 그룹은 루트 `skills.yaml` 에서만 정한다(#272).
 
 | 경로 | 내용 |
 |---|---|
-| `skills/core/` | 스캐폴드 워크플로 스킬(review·status 등). 프로젝트 설치용 |
-| `skills/yd-skills/skills/` | 범용 `yd-*` 와 handoff·docs-sync·memory-factcheck·skill-evolve |
-| `skills/yd-skills-personal/skills/` | doksam 환경 전용 옵트인 스킬(`--personal`) |
+| `skills/<이름>/` | 스킬 37개. 폴더 하나에 `SKILL.md`·`scripts/`·`tests/`·`references/` |
+| `skills.yaml` | 그룹 정의 — `common`(기본 설치 20)·`personal`(`--personal` 12)·`scaffold`(agents-scaffold 프로젝트 설치 전용 5) |
+| `templates/example-skill/` | 새 스킬을 만들 때 복제하는 템플릿 |
+| `plugins/yd-skills*/` | 플러그인 매니페스트·README. 플러그인용 스킬 사본은 agents-scaffold 가 만든다 |
 | `.claude/agents/yd-*.md`, `presets/skills/personal/.claude/agents/` | 스킬 짝 에이전트 원본. Codex·agy 어댑터는 설치 때 생성 |
 | `scripts/install-skills.sh` | 런타임 연결·검증 |
 
@@ -38,4 +39,5 @@
 
 - 이슈 먼저 → `batch/claude-<YYYYMMDD>-<8자리 hex>` 브랜치 → PR(`Closes #N`) → merge commit(squash 금지).
 - 커밋 제목은 `[<model>] <type>: <desc> (#N)`. 에이전트 커밋은 `-c user.name=claude-ai -c user.email=claude-ai@doksam.com`. hook 설치: `ln -sf ../../scripts/commit-msg.sh .git/hooks/commit-msg`.
+- 스킬을 추가·삭제하면 `skills.yaml` 도 고친다. `tests/test_skills_manifest.py` 가 폴더와 목록이 1:1 인지 검사한다.
 - 스킬을 고친 뒤 `scripts/run-skill-tests.sh <스킬명>` 과 `bash tests/test_install_skills.sh` 를 돌린다. CI 는 같은 두 가지와, 실제 DB·Go·React·브라우저를 까는 `skills-*.yml`(경로 필터)을 돌린다. 머지 뒤 agents-scaffold 동기화는 그쪽 `Sync skills` 워크플로가 PR 로 연다.
