@@ -9,5 +9,5 @@ claude plugin install yd-skills-personal@agents-scaffold
 codex plugin add yd-skills-personal@agents-scaffold
 ```
 
-`skills/` 는 원본 `presets/skills/personal/.claude/skills/` 에서 `scripts/dev/build-plugins.py` 가 생성한 사본이다.
+`skills/` 는 원본 `LeeYudok/skills` 의 `skills/<이름>/`(그룹 `personal`) 에서 `scripts/dev/build-plugins.py` 가 생성한 사본이다.
 여기를 직접 고치지 말고 원본을 고친 뒤 다시 생성한다(CI 가 드리프트를 막는다).

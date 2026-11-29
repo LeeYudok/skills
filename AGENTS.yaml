@@ -25,18 +25,22 @@ environments:
     runner: 'GitHub Actions ubuntu-latest'
 
 nodes:
-- id: skills-core
+- id: skills
   type: skill-group
-  label: 'Scaffold workflow skills (review, status, grill-me, search-first, security-precheck, example-skill)'
-  path: skills/core
-- id: skills-yd
-  type: skill-group
-  label: 'General yd-* skills plus handoff, docs-sync, memory-factcheck, skill-evolve'
-  path: skills/yd-skills/skills
-- id: skills-yd-personal
-  type: skill-group
-  label: 'Opt-in personal/doksam environment skills (installed with --personal)'
-  path: skills/yd-skills-personal/skills
+  label: 'All 37 skills, flat as skills/<name>/. Groups (common 20, personal 12, scaffold 5) are defined in skills.yaml'
+  path: skills
+- id: skills-manifest
+  type: config
+  label: 'Skill groups: common (default install), personal (--personal), scaffold (agents-scaffold project install only)'
+  path: skills.yaml
+- id: templates
+  type: template
+  label: 'Skill template (example-skill) to copy when creating a skill'
+  path: templates
+- id: plugins
+  type: plugin-manifest
+  label: 'Plugin manifests and READMEs for yd-skills / yd-skills-personal; agents-scaffold builds the plugin skill copies'
+  path: plugins
 - id: agents-yd
   type: agent-source
   label: 'Claude subagent sources paired with yd-* skills; Codex/agy adapters are generated at install'
@@ -95,8 +99,8 @@ nodes:
   path: 'https://github.com/LeeYudok/dotfiles'
 
 edges:
-- {from: installer, to: skills-yd, kind: reads}
-- {from: installer, to: skills-yd-personal, kind: reads}
+- {from: installer, to: skills-manifest, kind: reads}
+- {from: installer, to: skills, kind: reads}
 - {from: installer, to: agents-yd, kind: reads}
 - {from: installer, to: agents-yd-personal, kind: reads}
 - {from: installer, to: rt-claude, kind: symlinks}
@@ -105,9 +109,9 @@ edges:
 - {from: installer-tests, to: installer, kind: tests}
 - {from: ci-test, to: installer-tests, kind: runs}
 - {from: ci-test, to: skill-tests, kind: runs}
-- {from: ci-skill-claims, to: skills-yd, kind: verifies}
+- {from: ci-skill-claims, to: skills, kind: verifies}
 - {from: ci-test, to: agents-yaml-check, kind: runs}
-- {from: consumer-scaffold, to: skills-core, kind: syncs}
+- {from: consumer-scaffold, to: skills, kind: syncs}
 - {from: consumer-dotfiles, to: installer, kind: runs}
 
 commands:
@@ -126,6 +130,6 @@ env_keys: []
 
 policies:
   ssot: 'This repo is the only place to edit skills and their agent sources. agents-scaffold and dotfiles consume it.'
-  layout: 'Paths mirror agents-scaffold (skills/, .claude/agents/, presets/skills/personal/.claude/agents/, scripts/, tests/) so the installer runs unchanged in both repos.'
+  layout: 'Skills are flat under skills/<name>/ and grouped only in skills.yaml (#272). Agent sources live in .claude/agents/ and presets/skills/personal/.claude/agents/. agents-scaffold syncs these paths.'
   links: 'Runtime entries link to .skills-dist/skills/<name>, which is a folder link to the source skill. SKILL.md must stay a real file (Codex skips a symlinked SKILL.md).'
   commits: 'Agent commits use -c user.name=claude-ai -c user.email=claude-ai@doksam.com; subject [<model>] <type>: <desc> (#N); no Co-Authored-By line.'
