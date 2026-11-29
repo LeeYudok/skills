@@ -56,13 +56,12 @@ skills/<이름>/
 | `dok3-sdlc-orchestrator` | ○ | 사용자가 "홈페이지 만들어줘" 등 단일 요청으로 서비스 전체 제작을 원할 때 기획(dok3-mobile-web-planner), 구현(dok3-nextjs), 보… |
 | `dok3-session-recording` | — | 사용자가 "녹음시작" / "녹음 시작" / "강의 녹음" / "회의 녹음" / "전사 시작" 이라고 하거나, 실시간 강의·회의·교육 세션의 녹음과 요약을 요청할 … |
 
-## scaffold — agents-scaffold 프로젝트 설치 전용 (5개)
+## scaffold — agents-scaffold 프로젝트 설치 전용 (4개)
 
 | 스킬 | 에이전트 | 설명 |
 |---|---|---|
 | [dok3-grill-me](dok3-grill-me/SKILL.md) | — | 사용자가 /dok3-grill-me 를 호출하거나 아이디어·기능 요청·스펙을 구현 전에 굽고(grill)·압박 검증하고·심문해 달라고 할 때 사용. |
 | [dok3-review](dok3-review/SKILL.md) | — | 코드 변경사항 전체 리뷰. |
-| [search-first](search-first/SKILL.md) | — | 코드를 새로 짜기 전에 기존 솔루션(레포 내부 → 사내 미러 → 패키지 레지스트리 → MCP/스킬 → GitHub)을 먼저 검색하는 워크플로. |
 | [dok3-security-precheck](dok3-security-precheck/SKILL.md) | — | 외부 보안팀 코드 검사 전 자체 사전점검. |
 | [dok3-status](dok3-status/SKILL.md) | — | 프로젝트 상태 한눈에 보기. |
 
