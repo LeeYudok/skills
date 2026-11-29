@@ -39,20 +39,22 @@ skills/<이름>/
 
 ## personal — doksam 환경 전용 옵트인(`--personal`) (12개)
 
+프로젝트 설치(agents-scaffold)에 들어가지 않을 수 있어 링크하지 않는다.
+
 | 스킬 | 에이전트 | 설명 |
 |---|---|---|
-| [dok3-orchestrator](dok3-orchestrator/SKILL.md) | — | dok3-orchestrator MCP 로 여러 저장소·여러 에이전트(Pi·Codex·Claude·Hermes·Antigravity)에 걸친 작업을 쪼개 위임하고… |
-| [hugo-tech-blog](hugo-tech-blog/SKILL.md) | — | Write, expand, validate, and safely publish Korean Hugo technical-course chapters in the d… |
-| [yd-agents-mem](yd-agents-mem/SKILL.md) | — | 에이전트 메모리·전역 지침·설정을 GitLab agents-mem 레포에 백업하고 되돌린다. |
-| [yd-claude-auth-sync](yd-claude-auth-sync/SKILL.md) | — | 한 PC 에서 claude login 으로 다시 인증한 Claude Code 로그인을, 사용자가 등록해 둔 다른 PC·서버에도 똑같이 맞춘다. |
-| [yd-doksam-ui](yd-doksam-ui/SKILL.md) | ○ | doksam 프로젝트의 UI 를 만들거나 수정할 때, 사용자가 "ui.doksam.com 참고" / "doksam-ui" / "독삼 표준 UI" 라고 말할 때, … |
-| [yd-finguard](yd-finguard/SKILL.md) | ○ | FinGuard CLI로 소스코드 취약점을 점검하고 심각도 기반 보안 게이트와 제한된 수정·재검증 루프를 수행할 때 사용한다. |
-| [yd-git-ship](yd-git-ship/SKILL.md) | — | GitLab 레포에 에이전트(Claude Code·Codex·Antigravity)가 작업을 올리는 절차 — 이슈 등록, batch/<agent>-<날짜>-<8자… |
-| [yd-git-sync](yd-git-sync/SKILL.md) | — | 여러 호스트(맥·pig·doksam 등)에 클론해 둔 같은 저장소를 맞춘다 |
-| [yd-naver-blog](yd-naver-blog/SKILL.md) | — | Playwright MCP 로 네이버 블로그(SmartEditor ONE)에 글을 올리고 관리한다 |
-| [yd-script-editor](yd-script-editor/SKILL.md) | ○ | 시연·데모 영상의 내레이션 대본(md 표)을 웹 에디터로 고치고, 줄별 음성 합성(OmniVoice)·시각 맞춤·장면 렌더·배경음 믹싱·장면 클립까지 레포 설정(… |
-| [yd-sdlc-orchestrator](yd-sdlc-orchestrator/SKILL.md) | ○ | 사용자가 "홈페이지 만들어줘" 등 단일 요청으로 서비스 전체 제작을 원할 때 기획(yd-mobile-web-planner), 구현(yd-nextjs-impleme… |
-| [yd-session-recording](yd-session-recording/SKILL.md) | — | 사용자가 "녹음시작" / "녹음 시작" / "강의 녹음" / "회의 녹음" / "전사 시작" 이라고 하거나, 실시간 강의·회의·교육 세션의 녹음과 요약을 요청할 … |
+| `dok3-orchestrator` | — | dok3-orchestrator MCP 로 여러 저장소·여러 에이전트(Pi·Codex·Claude·Hermes·Antigravity)에 걸친 작업을 쪼개 위임하고… |
+| `hugo-tech-blog` | — | Write, expand, validate, and safely publish Korean Hugo technical-course chapters in the d… |
+| `yd-agents-mem` | — | 에이전트 메모리·전역 지침·설정을 GitLab agents-mem 레포에 백업하고 되돌린다. |
+| `yd-claude-auth-sync` | — | 한 PC 에서 claude login 으로 다시 인증한 Claude Code 로그인을, 사용자가 등록해 둔 다른 PC·서버에도 똑같이 맞춘다. |
+| `yd-doksam-ui` | ○ | doksam 프로젝트의 UI 를 만들거나 수정할 때, 사용자가 "ui.doksam.com 참고" / "doksam-ui" / "독삼 표준 UI" 라고 말할 때, … |
+| `yd-finguard` | ○ | FinGuard CLI로 소스코드 취약점을 점검하고 심각도 기반 보안 게이트와 제한된 수정·재검증 루프를 수행할 때 사용한다. |
+| `yd-git-ship` | — | GitLab 레포에 에이전트(Claude Code·Codex·Antigravity)가 작업을 올리는 절차 — 이슈 등록, batch/<agent>-<날짜>-<8자… |
+| `yd-git-sync` | — | 여러 호스트(맥·pig·doksam 등)에 클론해 둔 같은 저장소를 맞춘다 |
+| `yd-naver-blog` | — | Playwright MCP 로 네이버 블로그(SmartEditor ONE)에 글을 올리고 관리한다 |
+| `yd-script-editor` | ○ | 시연·데모 영상의 내레이션 대본(md 표)을 웹 에디터로 고치고, 줄별 음성 합성(OmniVoice)·시각 맞춤·장면 렌더·배경음 믹싱·장면 클립까지 레포 설정(… |
+| `yd-sdlc-orchestrator` | ○ | 사용자가 "홈페이지 만들어줘" 등 단일 요청으로 서비스 전체 제작을 원할 때 기획(yd-mobile-web-planner), 구현(yd-nextjs-impleme… |
+| `yd-session-recording` | — | 사용자가 "녹음시작" / "녹음 시작" / "강의 녹음" / "회의 녹음" / "전사 시작" 이라고 하거나, 실시간 강의·회의·교육 세션의 녹음과 요약을 요청할 … |
 
 ## scaffold — agents-scaffold 프로젝트 설치 전용 (5개)
 
@@ -70,4 +72,4 @@ skills/<이름>/
 - 스킬 테스트는 레포 루트에서 `scripts/run-skill-tests.sh [스킬명]` 으로 돌린다.
 - `tests/test_skills_manifest.py` 가 `skills.yaml` 과 폴더가 1:1 인지 검사한다.
 - description 트리거가 다른 스킬과 겹치면 경계(“X 는 Y 가 맡는다”)를 적어 가른다.
-- 외부 스킬 목록은 [EXTERNAL-SKILLS.md](EXTERNAL-SKILLS.md).
+- 외부 스킬 목록은 이 리포의 `skills/EXTERNAL-SKILLS.md`.
