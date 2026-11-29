@@ -27,7 +27,7 @@ environments:
 nodes:
 - id: skills
   type: skill-group
-  label: 'All 37 skills, flat as skills/<name>/. Groups (common 20, personal 12, scaffold 5) are defined in skills.yaml'
+  label: 'All 37 skills, flat as skills/<name>/. Groups (common 21, personal 12, scaffold 4) are defined in skills.yaml'
   path: skills
 - id: skills-manifest
   type: config
