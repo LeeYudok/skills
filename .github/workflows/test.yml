@@ -38,8 +38,13 @@ jobs:
 
       # 스킬별 tests/test_*.py. DB·Go·React·브라우저가 필요한 단언은 여기선 skip 되고
       # skills-*.yml 의 경로 필터 워크플로가 그 도구를 깔고 skip 없이 돌린다 (#260).
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.2"
       - name: skill tests
         run: scripts/run-skill-tests.sh
+      - name: skill manifest
+        run: python3 -m unittest discover -s tests -p test_skills_manifest.py
       - name: installer tests
         run: bash tests/test_install_skills.sh
       - name: AGENTS.yaml

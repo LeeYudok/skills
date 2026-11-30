@@ -19,6 +19,7 @@ common:
   - dok3-oracle
   - dok3-pentest-report-kr
   - dok3-pg
+  - dok3-privacy-gate
   - dok3-react
   - dok3-sqlite
   - dok3-system-architecture-diagram
