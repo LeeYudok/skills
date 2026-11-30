@@ -44,7 +44,7 @@ skills/<이름>/
 
 | 스킬 | 에이전트 | 설명 |
 |---|---|---|
-| `dok3-orchestrator` | — | dok3-orchestrator MCP 로 여러 저장소·여러 에이전트(Pi·Codex·Claude·Hermes·Antigravity)에 걸친 작업을 쪼개 위임하고… |
+| `dok3-orchestrator` | — | dok3orchestrator MCP 로 여러 저장소·여러 에이전트(Pi·Codex·Claude·Hermes·Antigravity)에 걸친 작업을 쪼개 위임하고… |
 | `dok3-hugo-tech-blog` | — | Write, expand, validate, and safely publish Korean Hugo technical-course chapters in the d… |
 | `dok3-agents-mem` | — | 에이전트 메모리·전역 지침·설정을 GitLab agents-mem 레포에 백업하고 되돌린다. |
 | `dok3-claude-auth-sync` | — | 한 PC 에서 claude login 으로 다시 인증한 Claude Code 로그인을, 사용자가 등록해 둔 다른 PC·서버에도 똑같이 맞춘다. |
