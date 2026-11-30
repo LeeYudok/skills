@@ -12,7 +12,7 @@ skills/<이름>/
 
 새 스킬은 리포의 `templates/example-skill/` 을 복제해 만들고 `skills.yaml` 에 이름을 더한다.
 
-## common — 기본 설치 (21개)
+## common — 기본 설치 (22개)
 
 | 스킬 | 에이전트 | 설명 |
 |---|---|---|
@@ -31,6 +31,7 @@ skills/<이름>/
 | [dok3-oracle](dok3-oracle/SKILL.md) | ○ | Oracle Database 에서 SQL·PL/SQL 을 작성하거나 PostgreSQL 에서 옮겨 올 때, 빈 문자열 NULL·DATE 시각·VARCHAR2 바이… |
 | [dok3-pentest-report-kr](dok3-pentest-report-kr/SKILL.md) | — | 모의해킹·침투테스트·취약점 점검 결과(개별 finding 목록이나 보안 점검 도구의 findings JSON)를 한국어 종합 보안 점검 보고서로 조립한다. |
 | [dok3-pg](dok3-pg/SKILL.md) | ○ | PostgreSQL 고유 동작(timestamptz·numeric·실행계획·잠금을 잡는 ALTER·CREATE INDEX CONCURRENTLY·VACUUM·직렬… |
+| [dok3-privacy-gate](dok3-privacy-gate/SKILL.md) | — | 공개 전 Git 변경과 텍스트에서 인증정보, 개인 PC 경로, 내부 호스트·IP를 검사한다. 자동 검사에는 Bun이 필요하다. |
 | [dok3-react](dok3-react/SKILL.md) | ○ | React 컴포넌트를 설계·구현·리팩터링하거나 상태 관리, useEffect 남용, 리렌더 성능, 접근성 문제를 다룰 때 사용한다. |
 | [dok3-sqlite](dok3-sqlite/SKILL.md) | ○ | SQLite 파일을 직접 읽고 쓰거나, 읽기 전용 조회·WAL·잠금·마이그레이션·동적 테이블명 주입 같은 SQLite 고유 문제를 다룰 때 사용한다. |
 | [dok3-system-architecture-diagram](dok3-system-architecture-diagram/SKILL.md) | — | 참조 이미지·요구사항으로 편집 가능한 시스템 구성도 SVG 를 만든다(네트워크 구역·서버·DB·연결선). |
