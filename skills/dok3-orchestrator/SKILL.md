@@ -48,7 +48,8 @@ metadata:
 `scripts/check_task_dag.py` 와 [references/a2a-acp-contract.md](references/a2a-acp-contract.md) 에 있다.
 
 각 작업은 담당(`owner`), 리뷰어(`reviewer`), 저장소·브랜치·워크트리, 의존 관계(`depends_on`),
-상태, 시도 횟수(`attempts`), 산출물과 검증 명령을 가진다.
+상태, 시도 횟수(`attempts`), 산출물과 검증 명령을 가진다. PR/MR의 교차 리뷰 작업은
+`"kind": "review"`로 표시한다.
 
 DAG 최상위에는 지금 새 작업을 받을 수 있는 에이전트 목록(`pool`)을 둔다. 풀과 작업의 묶임·풀림
 규칙은 §3 에 있다.
@@ -56,7 +57,12 @@ DAG 최상위에는 지금 새 작업을 받을 수 있는 에이전트 목록(`
 - **작업 ID 는 DAG 안에서 유일해야 한다.**
 - **의존 대상 작업 ID 가 모두 있어야 한다.**
 - **의존 관계에 순환이 있으면 안 된다.**
-- **담당(owner)과 리뷰어(reviewer)는 서로 달라야 한다.** 자기 작업을 자기가 리뷰하면 교차 검증이 아니다.
+- **`reviewer`는 에이전트 ID 문자열 하나 또는 비어 있지 않은 ID 문자열 배열이다.** ID는
+  하나씩 적는다. 예를 들어 `"claude"` 또는 `["claude", "agy"]`를 쓴다.
+- **리뷰어 ID는 서로 달라야 하고 `owner`를 포함할 수 없다.** 교차 리뷰 작업의 `owner`에는
+  리뷰 대상 커밋의 작성자를 적는다.
+- **`kind`가 `review`이면 서로 다른 리뷰어가 2명 이상 필요하다.** §7-3에 따라 같은 커밋을
+  맡은 리뷰어들을 배열로 적는다.
 - **작업 상태는 todo·working·blocked·done·failed 중 하나다.**
 - **동시에 도는 작업은 각자 워크트리와 브랜치를 가진다.** 동시에 도는 작업은 `todo`·`working`·
   `blocked` 상태이고, 같은 저장소 안에서 `worktree`나 `branch`가 겹치면 위반이다. `repo`·
