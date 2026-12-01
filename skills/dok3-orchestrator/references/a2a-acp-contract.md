@@ -81,23 +81,27 @@ DAG 최상위 `availability` 지도는 에이전트 ID → 위 필드 객체 매
 `user` 순으로 정한다. **발신자를 밝혀 위임하면 응답(`reply`)이 그 발신자의 수신함으로 돌아온다.**
 
 동적 에이전트 ID(`codex-glm`·`codex-deepseek` 등)는 `agents.json` 발견·보드 메시지·수신함에는
-참여하지만, 동적 ID의 실행 가능 여부는 등록된 Agent Card와 도구 스키마를 확인한다. 동적 Codex
-래퍼를 실제로 실행하려면 CLI에서 `A2A_CODEX_COMMAND=codex-deepseek ask-codex ...` 처럼 명령을
-재정의한다. 이 호출의 결과는 `agent: codex` 로 반환되므로, 작업 DAG와 검증 증거에는 반환된
-`codex`와 실제 래퍼 `codex-deepseek`를 구분해 기록한다.
+참여한다. 위임할 때는 등록 카드의 `executor`와 실행 가능 여부를 확인한 뒤 범용 위임 도구에 카드
+ID를 넘긴다. 전용 CLI에서 `A2A_CODEX_COMMAND=codex-deepseek ask-codex ...`처럼 명령을 재정의하면
+작업 DAG와 검증 증거에 반환된 에이전트 ID와 실제 래퍼를 각각 기록한다.
 
 ## 3. 위임 도구와 권한 모드
 
-**기본 경로는 `a2a_delegate_to_agent`(CLI `ask-agent`)다.** 등록 카드의 `executor` 설정이
+단일 작업자의 실행 경로는 `a2a_delegate_to_agent`(CLI `ask-agent`)다. 등록 카드의 `executor` 설정이
 런타임과 권한 모드를 결정하고, 도구별 전용 도구(`acp_delegate_to_agy` 등)는 호환용으로 남아
 있다.
 
 | 도구 | CLI | 런타임 | 기본 권한 |
 | :--- | :--- | :--- | :--- |
 | `a2a_delegate_to_agent` | `ask-agent --agent <id>` | 카드 `executor.type` 따름 (`acp`·`codex`·`claude`·`pi`·`command`) | 카드·샌드박스 따름 |
+| `a2a_delegate_group` | `ask-group -agents <id1>,<id2> -worktree <SHA>` | 2~16개 작업자, 한 커밋에서 별도 워크트리 | 카드·샌드박스 따름 |
 | `acp_delegate_to_agy` | `ask-agy` | `agy acp` 상주 세션 풀 | `-mode auto` (상주, `session/cancel`·`set_mode`·`set_model`) |
 | `a2a_delegate_to_codex` | `ask-codex` | `codex exec --json` | 새 실행 `workspace-write`, 재개 `read-only` |
 | `a2a_delegate_to_claude` | `ask-claude` | `claude -p --output-format json` | `plan`(읽기 전용) |
+
+교차 리뷰에는 서로 다른 작업자 2명 이상을 그룹에 넣는다. 그룹은 모두에게 같은 프롬프트를 보내므로
+작업자마다 범위가 다르면 작업별 위임을 쓴다. `a2a_group_status`(CLI `group <id>`)로 그룹별 결과를
+확인한다. 프롬프트 필수 항목과 응답의 근거 규칙은 [SKILL.md §4](../SKILL.md#4-위임-delegation)를 따른다.
 
 ### 실행기 모델 (agents.json `executor`)
 
