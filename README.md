@@ -25,8 +25,8 @@ scripts/install-skills.sh --personal --with-agent --verify
 ## 구조
 
 ```
-skills/<이름>/          스킬 38개 (평탄, 자작 스킬은 dok3-* 이름)
-skills.yaml             그룹: common 22 · personal 12 · scaffold 4
+skills/<이름>/          스킬 39개 (평탄, 자작 스킬은 dok3-* 이름)
+skills.yaml             그룹: common 22 · personal 13 · scaffold 4
 templates/example-skill 새 스킬 템플릿
 plugins/                플러그인 매니페스트
 .claude/agents/         짝 에이전트 원본
@@ -42,4 +42,4 @@ plugins/                플러그인 매니페스트
 
 이 리포는 `doksam-skills` 로 시작했고, 2026-11-15 agents-scaffold 로 합쳐졌다가(agents-scaffold #78) 2026-11-29 이름을 `skills` 로 바꾸고 다시 원본이 됐다. 2026-11-30 스킬 폴더를 `skills/<이름>/` 으로 평탄화하고(#272), 자작 스킬 이름을 `yd-*` 에서 `dok3-*` 로 바꿨다(#277·#280). `search-first` 는 지우고 ECC 원본을 참고하기로 했다(#282).
 
-라이선스: MIT ([LICENSE](LICENSE)). 서드파티 고지는 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+라이선스: Apache License 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). 서드파티 고지는 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
