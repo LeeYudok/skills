@@ -42,4 +42,4 @@ plugins/                플러그인 매니페스트
 
 이 리포는 `doksam-skills` 로 시작했고, 2026-11-15 agents-scaffold 로 합쳐졌다가(agents-scaffold #78) 2026-11-29 이름을 `skills` 로 바꾸고 다시 원본이 됐다. 2026-11-30 스킬 폴더를 `skills/<이름>/` 으로 평탄화하고(#272), 자작 스킬 이름을 `yd-*` 에서 `dok3-*` 로 바꿨다(#277·#280). `search-first` 는 지우고 ECC 원본을 참고하기로 했다(#282).
 
-라이선스: MIT ([LICENSE](LICENSE)). 서드파티 고지는 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+라이선스: Apache License 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). 서드파티 고지는 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

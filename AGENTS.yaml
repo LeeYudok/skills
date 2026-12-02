@@ -8,7 +8,7 @@ meta:
   name: skills
   description: 'Agent skill SSOT. One skills/ tree is linked into Claude Code, Codex, Antigravity, Pi, Hermes and OpenCode'
   owner: dok123
-  license: 'MIT (LICENSE)'
+  license: 'Apache-2.0 (LICENSE, NOTICE)'
   updated: '2026-11-29'
   repo_url: 'https://github.com/LeeYudok/skills'
   tracker: github
