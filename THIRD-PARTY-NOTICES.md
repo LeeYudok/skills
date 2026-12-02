@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-이 저장소는 [MIT License](LICENSE)로 배포됩니다. 아래는 함께 쓰이는 제3자 저작물의 출처와 라이선스입니다.
+이 저장소는 [Apache License 2.0](LICENSE)으로 배포됩니다. 제3자 저작물은 아래에 적은 원래 라이선스를 따릅니다. 아래는 함께 쓰이는 제3자 저작물의 출처와 라이선스입니다.
 
 `yd-*` 스킬과 그 에이전트, `dok3-handoff`·`dok3-docs-sync`·`dok3-memory-factcheck`·`dok3-skill-evolve` 의 현재 내용, `scripts/install-skills.sh`·`tests/test_install_skills.sh`·`tests/test_skill_contracts.py`·`.github/workflows/skills-*.yml` 은 [LeeYudok/doksam-skills](https://github.com/LeeYudok/doksam-skills)@67e5948 에서 옮겨 왔습니다(#78). 이 저장소가 이제 원본입니다. 아래 고지도 그 저장소의 `THIRD-PARTY-NOTICES.md` 를 경로만 바꿔 옮긴 것입니다.
 

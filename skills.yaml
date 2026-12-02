@@ -41,6 +41,7 @@ personal:
   - dok3-script-editor
   - dok3-sdlc-orchestrator
   - dok3-session-recording
+  - dok3-thesis
 
 # scaffold — agents-scaffold 프로젝트 설치 전용({{PROJECT_NAME}} 치환). 전역 설치하지 않는다
 scaffold:
