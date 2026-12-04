@@ -27,7 +27,7 @@ environments:
 nodes:
 - id: skills
   type: skill-group
-  label: 'All 39 skills, flat as skills/<name>/. Groups (common 22, personal 13, scaffold 4) are defined in skills.yaml'
+  label: 'All 40 skills, flat as skills/<name>/. Groups (common 22, personal 14, scaffold 4) are defined in skills.yaml'
   path: skills
 - id: skills-manifest
   type: config
@@ -77,6 +77,14 @@ nodes:
   type: github-workflow
   label: 'Path-filtered claim workflows that install the real tool (PostgreSQL, Oracle, Go, React, TS, Chrome layout, AGENTS.yaml) and run without skips'
   path: .github/workflows/skills-pg.yml
+- id: linkmap-repos
+  type: config
+  label: 'Repos the link map reads (dok3-linkmap); link:ref <repo> names come from here'
+  path: links/repos.txt
+- id: ci-linkmap
+  type: github-workflow
+  label: 'Daily + PR link map check: clones links/repos.txt repos, runs linkcheck, opens a linkmap issue on failure'
+  path: .github/workflows/linkmap.yml
 - id: rt-claude
   type: runtime
   label: 'Claude Code reads ~/.claude/skills'
@@ -111,6 +119,8 @@ edges:
 - {from: ci-test, to: skill-tests, kind: runs}
 - {from: ci-skill-claims, to: skills, kind: verifies}
 - {from: ci-test, to: agents-yaml-check, kind: runs}
+- {from: ci-linkmap, to: linkmap-repos, kind: reads}
+- {from: ci-linkmap, to: skills, kind: verifies}
 - {from: consumer-scaffold, to: skills, kind: syncs}
 - {from: consumer-dotfiles, to: installer, kind: runs}
 

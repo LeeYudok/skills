@@ -15,8 +15,8 @@
 
 | 경로 | 내용 |
 |---|---|
-| `skills/<이름>/` | 스킬 39개. 폴더 하나에 `SKILL.md`·`scripts/`·`tests/`·`references/` |
-| `skills.yaml` | 그룹 정의 — `common`(기본 설치 22)·`personal`(`--personal` 13)·`scaffold`(agents-scaffold 프로젝트 설치 전용 4) |
+| `skills/<이름>/` | 스킬 40개. 폴더 하나에 `SKILL.md`·`scripts/`·`tests/`·`references/` |
+| `skills.yaml` | 그룹 정의 — `common`(기본 설치 22)·`personal`(`--personal` 14)·`scaffold`(agents-scaffold 프로젝트 설치 전용 4) |
 | `templates/example-skill/` | 새 스킬을 만들 때 복제하는 템플릿 |
 | `plugins/yd-skills*/` | 플러그인 매니페스트·README. 플러그인용 스킬 사본은 agents-scaffold 가 만든다 |
 | `.claude/agents/yd-*.md`, `presets/skills/personal/.claude/agents/` | 스킬 짝 에이전트 원본. Codex·agy 어댑터는 설치 때 생성 |

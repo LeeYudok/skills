@@ -39,7 +39,7 @@ skills/<이름>/
 | [dok3-visual-brief](dok3-visual-brief/SKILL.md) | ○ | 사업계획서·결재 문서·제안서·현황 보고를 그림 중심 한 페이지(HTML)로 만든다. |
 | [dok3-writer-kr](dok3-writer-kr/SKILL.md) | ○ | doksam 스타일 한국어 글쓰기·교정·요약 — 의미가 전달되는 논리적 단문, 번역투·군더더기 제거, 주장마다 |
 
-## personal — doksam 환경 전용 옵트인(`--personal`) (12개)
+## personal — doksam 환경 전용 옵트인(`--personal`) (14개)
 
 프로젝트 설치(agents-scaffold)에 들어가지 않을 수 있어 링크하지 않는다.
 
@@ -47,6 +47,7 @@ skills/<이름>/
 |---|---|---|
 | `dok3-orchestrator` | — | dok3orchestrator MCP 로 여러 저장소·여러 에이전트(Pi·Codex·Claude·Hermes·Antigravity)에 걸친 작업을 쪼개 위임하고… |
 | `dok3-hugo-tech-blog` | — | Write, expand, validate, and safely publish Korean Hugo technical-course chapters in the d… |
+| `dok3-linkmap` | — | 같은 사실을 여러 저장소·문서에 적은 곳을 원본 블록과 사본의 연결로 묶고, 원본이 바뀌면 linkcheck 로 드리프트를 판정… |
 | `dok3-agents-mem` | — | 에이전트 메모리·전역 지침·설정을 GitLab agents-mem 레포에 백업하고 되돌린다. |
 | `dok3-claude-auth-sync` | — | 한 PC 에서 claude login 으로 다시 인증한 Claude Code 로그인을, 사용자가 등록해 둔 다른 PC·서버에도 똑같이 맞춘다. |
 | `dok3-doksam-ui` | ○ | doksam 프로젝트의 UI 를 만들거나 수정할 때, 사용자가 "ui.doksam.com 참고" / "doksam-ui" / "독삼 표준 UI" 라고 말할 때, … |
@@ -57,6 +58,7 @@ skills/<이름>/
 | `dok3-script-editor` | ○ | 시연·데모 영상의 내레이션 대본(md 표)을 웹 에디터로 고치고, 줄별 음성 합성(OmniVoice)·시각 맞춤·장면 렌더·배경음 믹싱·장면 클립까지 레포 설정(… |
 | `dok3-sdlc-orchestrator` | ○ | 사용자가 "홈페이지 만들어줘" 등 단일 요청으로 서비스 전체 제작을 원할 때 기획(dok3-mobile-web-planner), 구현(dok3-nextjs), 보… |
 | `dok3-session-recording` | — | 사용자가 "녹음시작" / "녹음 시작" / "강의 녹음" / "회의 녹음" / "전사 시작" 이라고 하거나, 실시간 강의·회의·교육 세션의 녹음과 요약을 요청할 … |
+| `dok3-thesis` | — | 한국어 학위논문을 작성·교정·분석하고 연구질문, 기여, 실험 근거와 인용을 대조한다. 학술 문체, 심사 대비 검토, 장별 개정… |
 
 ## scaffold — agents-scaffold 프로젝트 설치 전용 (4개)
 
