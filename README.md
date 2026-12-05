@@ -6,7 +6,7 @@ Claude Code·Codex·Antigravity(agy)·Pi·Hermes·OpenCode 가 함께 쓰는 에
 git clone https://github.com/LeeYudok/skills ~/workspace/github.com/LeeYudok/skills
 cd ~/workspace/github.com/LeeYudok/skills
 scripts/install-skills.sh --with-agent          # 범용 스킬 + 짝 에이전트
-scripts/install-skills.sh --personal --with-agent   # doksam 환경 전용 스킬까지
+scripts/install-skills.sh --personal --with-agent   # doksam 환경 전용 스킬까지(기록돼 유지, 빼려면 --no-personal)
 scripts/install-skills.sh --personal --with-agent --verify
 ```
 

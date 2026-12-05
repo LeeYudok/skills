@@ -31,7 +31,7 @@ nodes:
   path: skills
 - id: skills-manifest
   type: config
-  label: 'Skill groups: common (default install), personal (--personal), scaffold (agents-scaffold project install only)'
+  label: 'Skill groups: common (default install), personal (--personal, remembered in .skills-dist/.groups until --no-personal), scaffold (agents-scaffold project install only)'
   path: skills.yaml
 - id: templates
   type: template
