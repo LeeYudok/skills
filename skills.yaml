@@ -31,6 +31,7 @@ common:
 personal:
   - dok3-orchestrator
   - dok3-hugo-tech-blog
+  - dok3-linkmap
   - dok3-agents-mem
   - dok3-claude-auth-sync
   - dok3-doksam-ui

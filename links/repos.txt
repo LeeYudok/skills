@@ -1,0 +1,5 @@
+# 연결 지도(dok3-linkmap)가 읽는 저장소 목록.
+# 형식: <이름> <https URL>. link:ref 의 <repo> 는 여기 이름이다.
+# 로컬·CI 모두 <root>/<host>/<경로> 에서 읽는다(예: ~/workspace/gitlab.com/dok123/narak-go).
+skills    https://github.com/LeeYudok/skills
+narak-go  https://gitlab.com/dok123/narak-go

@@ -222,6 +222,10 @@ AI 에이전트가 코딩하면 문서 규칙은 모델마다 지켜지는 정�
 
 레포가 이 프로필을 선언하면 적용한다. 목적은 코드를 Rust 로 1:1 에 가깝게 옮길 수 있게 하는 것이다.
 
+<!-- link:ref narak-go#rust-port-imports sha256=e6cd75d86d05576e -->
+이 절의 영역 구분은 narak-go `scripts/go/rulecheck/check.go` 의 허용 목록을 일반화한 것이다. 원본이 바뀌면
+`dok3-linkmap` 의 `linkcheck` 가 이 줄의 해시 불일치로 알린다. 이 절을 원본과 맞춘 뒤 해시를 갱신한다.
+
 - **의존성.** `go.mod` 에 `require` 가 없고 cgo 를 쓰지 않는다. `errgroup`(`golang.org/x/sync`) 대신
   `sync.WaitGroup` 과 에러 채널을 쓴다.
 - **표준 라이브러리도 영역별로 나눈다.**

@@ -1,0 +1,96 @@
+# 연결 지도 검사 (dok3-linkmap, 이슈 #310).
+#
+# links/repos.txt 의 저장소를 <ws>/<host>/<경로> 에 복제하고 linkcheck check 를 돌린다.
+# 원본 블록이 바뀌었는데 사본이 stamp 되지 않았으면 실패한다(DRIFT).
+# 정기 실행·main push 에서 실패하면 linkmap 라벨 이슈를 열거나, 열린 이슈에 댓글을 단다.
+# 자동 수정은 하지 않는다. 사본을 검토하고 stamp 하는 것은 사람이나 에이전트의 일이다.
+#
+# 비공개 gitlab.com 저장소는 시크릿 LINKMAP_GITLAB_COM_AUTH(<사용자>:<읽기 전용 토큰>)로 복제한다.
+name: linkmap
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 0 * * *" # 매일 09:17 KST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  linkmap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WS: ${{ github.workspace }}/ws
+      SELF: ${{ github.workspace }}/ws/github.com/LeeYudok/skills
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: ws/github.com/LeeYudok/skills
+          persist-credentials: false
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          cache: false
+
+      - name: linkcheck unit tests and mutation eval
+        working-directory: ws/github.com/LeeYudok/skills/skills/dok3-linkmap/go
+        env:
+          GOTOOLCHAIN: local
+          CGO_ENABLED: "0"
+        run: |
+          test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+          go vet ./...
+          go test -count=1 ./...
+          go run ./mutation
+
+      - name: Clone linked repos
+        env:
+          GITLAB_COM_AUTH: ${{ secrets.LINKMAP_GITLAB_COM_AUTH }}
+        run: |
+          while read -r name url; do
+            case "$name" in ''|'#'*) continue ;; esac
+            dir="$WS/${url#https://}"
+            dir="${dir%.git}"
+            [ -d "$dir" ] && continue
+            hdr=()
+            case "$url" in
+              https://gitlab.com/*)
+                if [ -n "${GITLAB_COM_AUTH:-}" ]; then
+                  b64=$(printf '%s' "$GITLAB_COM_AUTH" | base64 -w0)
+                  echo "::add-mask::$b64"
+                  hdr=(-c "http.https://gitlab.com/.extraheader=Authorization: Basic $b64")
+                fi
+                ;;
+            esac
+            echo "clone $name"
+            git "${hdr[@]}" clone --quiet --depth 1 "$url" "$dir"
+          done < "$SELF/links/repos.txt"
+
+      - name: linkcheck
+        working-directory: ws/github.com/LeeYudok/skills/skills/dok3-linkmap/go
+        env:
+          GOTOOLCHAIN: local
+          CGO_ENABLED: "0"
+        run: go run . check -repos "$SELF/links/repos.txt" -root "$WS" | tee "$RUNNER_TEMP/linkcheck.txt"
+
+      - name: Report failure as an issue
+        if: failure() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          out=$(cat "$RUNNER_TEMP/linkcheck.txt" 2>/dev/null || echo "linkcheck did not run (clone or unit-test failure); see the run log.")
+          body=$(printf '연결 지도 검사가 실패했다. 사본을 원본에 맞추고 `linkcheck stamp` 한다(dok3-linkmap §3).\n\n실행: %s\n\n```\n%s\n```\n' "$RUN_URL" "$out")
+          gh label create linkmap -R "$GITHUB_REPOSITORY" --color B60205 --description "link map drift (dok3-linkmap)" 2>/dev/null || true
+          num=$(gh issue list -R "$GITHUB_REPOSITORY" --label linkmap --state open --json number -q '.[0].number')
+          if [ -n "$num" ]; then
+            gh issue comment "$num" -R "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create -R "$GITHUB_REPOSITORY" --title "linkmap: drift or check failure" --label linkmap --body "$body"
+          fi
