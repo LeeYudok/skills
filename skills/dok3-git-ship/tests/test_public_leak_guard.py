@@ -169,12 +169,13 @@ class InstallLeakGuardTest(GuardTestBase):
         self.assertEqual(hook.read_text(), "#!/bin/sh\nexit 0\n")
 
     def test_all_installs_only_github_clones(self):
+        github = self.repo.rename(self.tmp / "GitHub clone")
         other = self.tmp / "other"
         subprocess.run(["git", "init", "-q", str(other)], check=True)
         git(other, "remote", "add", "origin", "ssh://git@gitlab.example.com/x/y.git")
         r = self.install("--all", str(self.tmp), cwd=self.tmp)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue((self.repo / ".git" / "hooks" / "pre-push").exists())
+        self.assertTrue((github / ".git" / "hooks" / "pre-push").exists())
         self.assertFalse((other / ".git" / "hooks" / "pre-push").exists())
 
 

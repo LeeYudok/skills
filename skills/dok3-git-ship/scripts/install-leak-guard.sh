@@ -38,14 +38,19 @@ case "${1:-}" in
     echo "pre-push leak guard not installed: $hook"; exit 1 ;;
   --all)
     root="${2:?usage: install-leak-guard.sh --all DIR}"
-    rc=0
-    for gitdir in $(find "$root" -maxdepth 4 -name .git \( -type d -o -type f \) 2>/dev/null); do
-      repo=$(dirname "$gitdir")
-      case "$(git -C "$repo" remote get-url origin 2>/dev/null || true)" in
-        *github.com[:/]*) install_one "$repo" || rc=1 ;;
-      esac
-    done
-    exit "$rc" ;;
+    installer="$(dirname "$guard")/$(basename "$0")"
+    find "$root" -maxdepth 4 -name .git \( -type d -o -type f \) -exec sh -c '
+      installer=$1
+      shift
+      rc=0
+      for gitdir do
+        repo=$(dirname "$gitdir")
+        case "$(git -C "$repo" remote get-url origin 2>/dev/null || true)" in
+          *github.com[:/]*) (cd "$repo" && sh "$installer") || rc=1 ;;
+        esac
+      done
+      exit "$rc"
+    ' sh "$installer" {} + ;;
   "")
     install_one "$(git rev-parse --show-toplevel)" ;;
   *)
