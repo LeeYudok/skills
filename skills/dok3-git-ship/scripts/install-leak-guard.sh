@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # Install the public-leak-guard pre-push hook.
 #
 #   install-leak-guard.sh            install into the current repo
@@ -39,12 +39,12 @@ case "${1:-}" in
   --all)
     root="${2:?usage: install-leak-guard.sh --all DIR}"
     rc=0
-    for gitdir in $(find "$root" -maxdepth 4 -name .git \( -type d -o -type f \) 2>/dev/null); do
+    while IFS= read -r -d '' gitdir; do
       repo=$(dirname "$gitdir")
       case "$(git -C "$repo" remote get-url origin 2>/dev/null || true)" in
         *github.com[:/]*) install_one "$repo" || rc=1 ;;
       esac
-    done
+    done < <(find "$root" -maxdepth 4 -name .git \( -type d -o -type f \) -print0 2>/dev/null)
     exit "$rc" ;;
   "")
     install_one "$(git rev-parse --show-toplevel)" ;;
