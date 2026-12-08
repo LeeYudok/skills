@@ -28,7 +28,6 @@ scripts/install-skills.sh --personal --with-agent --verify
 skills/<이름>/          스킬 39개 (평탄, 자작 스킬은 dok3-* 이름)
 skills.yaml             그룹: common 22 · personal 13 · scaffold 4
 templates/example-skill 새 스킬 템플릿
-plugins/                플러그인 매니페스트
 .claude/agents/         짝 에이전트 원본
 ```
 

@@ -37,10 +37,6 @@ nodes:
   type: template
   label: 'Skill template (example-skill) to copy when creating a skill'
   path: templates
-- id: plugins
-  type: plugin-manifest
-  label: 'Plugin manifests and READMEs for yd-skills / yd-skills-personal; agents-scaffold builds the plugin skill copies'
-  path: plugins
 - id: agents-yd
   type: agent-source
   label: 'Claude subagent sources paired with yd-* skills; Codex/agy adapters are generated at install'
