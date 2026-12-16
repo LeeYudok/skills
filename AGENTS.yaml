@@ -61,6 +61,10 @@ nodes:
   type: bash-script
   label: 'commit-msg hook: [<model>] <type>: <desc> (#N) and agent author rules'
   path: scripts/commit-msg.sh
+- id: trigger-eval
+  type: bash-script
+  label: 'Runs a skill tests/triggers.json through headless Claude Code with the common group loaded as competitors; refuses when a global install shadows the evaluated copy'
+  path: scripts/run-trigger-eval.sh
 - id: skill-tests
   type: bash-script
   label: 'Runs each skill tests/test_*.py with unittest and go/ with go test, one skill at a time'
@@ -103,6 +107,8 @@ edges:
 - {from: installer, to: rt-agents, kind: symlinks}
 - {from: installer, to: rt-agy, kind: symlinks}
 - {from: installer-tests, to: installer, kind: tests}
+- {from: trigger-eval, to: skills, kind: reads}
+- {from: ci-test, to: trigger-eval, kind: tests}
 - {from: ci-test, to: installer-tests, kind: runs}
 - {from: ci-test, to: skill-tests, kind: runs}
 - {from: ci-skill-claims, to: skills, kind: verifies}
@@ -118,6 +124,7 @@ commands:
   uninstall: 'scripts/install-skills.sh --personal --with-agent --uninstall'
   test: 'bash tests/test_install_skills.sh'
   test_skills: 'scripts/run-skill-tests.sh [스킬명 ...]'
+  trigger_eval: 'scripts/run-trigger-eval.sh <스킬명> [--runs N] [--model M]'
   check_agents_yaml: 'scripts/check-agents-yaml.sh'
   install_hook: 'ln -sf ../../scripts/commit-msg.sh .git/hooks/commit-msg'
 

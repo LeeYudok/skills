@@ -178,7 +178,7 @@ func TestFixedSummaryPassesAgainstSource(t *testing.T) {
 // 스킬 자신의 문서가 자기 규칙을 지킨다.
 func TestSkillDocsPass(t *testing.T) {
 	engine := testEngine(t)
-	for _, rel := range []string{"SKILL.md", "references/banned-expressions.md"} {
+	for _, rel := range []string{"SKILL.md", "references/banned-expressions.md", "references/tools.md"} {
 		if got := errorsOf(engine, readSkillFile(t, rel), false); len(got) != 0 {
 			t.Errorf("%s: %+v", rel, got)
 		}
