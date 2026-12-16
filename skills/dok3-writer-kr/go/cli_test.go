@@ -52,9 +52,6 @@ func TestToolErrorsReturnTwo(t *testing.T) {
 			t.Errorf("%v: exit %d, stderr %q", args, code, errOut)
 		}
 	}
-	if code, _, errOut := runArgs(t, "{invalid json", "--rules", rulesPath, "--bridge"); code != 2 || !strings.Contains(errOut, "JSON") {
-		t.Errorf("잘못된 JSON 요청: exit %d %s", code, errOut)
-	}
 }
 
 func TestRuleFileIsReadAtRuntimeAndInvalidRegexIsAnError(t *testing.T) {

@@ -257,12 +257,10 @@ bash 래퍼의 첫 실행에는 Go 1.22 이상이 필요하다. 표준 라이브
 빌드 결과는 사용자 캐시에 보관한다. 소스가 바뀌면 다시 빌드한다.
 기본 캐시 경로는 `${XDG_CACHE_HOME:-$HOME/.cache}/dok3-writer-kr/go/`이다.
 
-- 이미 빌드한 바이너리는 `CHECK_WRITING_BIN=/경로/check-writing`으로 지정한다. 이 경우 Go와 Python 없이 실행한다.
+- 이미 빌드한 바이너리는 `CHECK_WRITING_BIN=/경로/check-writing`으로 지정한다. 이 경우 Go 없이 실행한다.
 - `--json`은 파일별 검사 결과와 오류·경고·참고 개수를 JSON으로 출력한다.
 - 종료 코드는 0(오류 없음), 1(글 검사 위반), 2(실행 불가)다. `--strict`는 경고도 위반으로 센다.
-- 기존 `python3 scripts/check_writing.py` 명령은 호환 계층에서 Go 엔진을 부른다.
-- `python3 scripts/check_writing.py --morph 글.md` 는 kiwipiepy 가 설치돼 있으면 형태소로 의존명사를 다시 센다.
-  `건`·`게`·`걸` 같은 준말도 `것` 으로 센다. kiwipiepy 가 없으면 안내만 하고 건너뛴다. 종료 코드는 Go 엔진의 값 그대로다.
+- 교정·요약·흐름 지도·채점도 같은 실행 파일의 하위 명령이다(`proofread`·`summarize`·`flow`·`score`). Python 은 쓰지 않는다.
 
 ### 폐쇄망·윈도우 — 빌드한 바이너리 쓰기
 
@@ -296,8 +294,7 @@ PowerShell:
 $env:CHECK_WRITING_RULES = "<스킬경로>\references\banned-expressions.md"
 .\check-writing-windows-amd64.exe 글.md
 .\check-writing-windows-amd64.exe --profile acme --json 글.md
-$env:CHECK_WRITING_BIN = "C:\tools\check-writing-windows-amd64.exe"   # Python 스크립트가 이 바이너리를 쓴다
-python <스킬경로>\scripts\check_writing.py 글.md
+.\check-writing-windows-amd64.exe summarize 원문.md --lines 3
 ```
 
 - `chcp 65001` 과 `OutputEncoding` 은 한글 출력이 깨지지 않게 한다. `--json` 출력을 파일로 받을 때는 필요 없다.
@@ -362,18 +359,18 @@ bash <스킬경로>/scripts/check-writing summarize 원문.md -o 요약.md
 원문 대조 오류와 경고는 0건이었다. 줄 역할을 정하기 전에는 한 줄에 100~290자로 원문을 다 담았다.
 그래서 줄 역할과 예시를 프롬프트에 넣었다.
 
-### 흐름 지도 검증 — `scripts/flow_map.py`
+### 흐름 지도 검증 — `check-writing flow`
 
 ```bash
-python3 <스킬경로>/scripts/flow_map.py --check   # 지도에 빠진 것이 없는지 본다
-python3 <스킬경로>/scripts/flow_map.py --write   # flow.yaml 에서 flow.md 를 다시 만든다
+bash <스킬경로>/scripts/check-writing flow --check   # 지도에 빠진 것이 없는지 본다
+bash <스킬경로>/scripts/check-writing flow --write   # flow.yaml 에서 flow.md 를 다시 만든다
 ```
 
 - 지도는 단계, 갈림 조건, 단계마다 쓰는 도구와 문서 절, 도구의 옵션·환경변수·종료 코드를 담는다.
 - 지도에 없는 절·옵션·환경변수·파일이 있으면 검증이 실패한다. 종료 코드는 1 이다.
-- 스크립트에 옵션이나 환경변수를 더하면 지도에도 적는다. `SKILL.md` 에 절을 더하면 그 절을 쓰는 단계에 연결한다.
+- 스크립트에 옵션이나 환경변수를 더하면 지도에도 적는다. Go 파일을 더하면 그 파일을 쓰는 도구의 `source` 에 적는다. `SKILL.md` 에 절을 더하면 그 절을 쓰는 단계에 연결한다.
 - `flow.md` 는 손으로 고치지 않는다. `flow.yaml` 을 고치고 `--write` 로 다시 만든다.
-- 표준 라이브러리만 쓴다. `flow.yaml` 은 YAML 가운데 맵, 목록, 큰따옴표 문자열만 쓴다.
+- Go 표준 라이브러리만 쓴다. `flow.yaml` 은 YAML 가운데 맵, 목록, 큰따옴표 문자열만 쓴다.
 
 ## 품질 평가 과제
 
@@ -386,8 +383,8 @@ python3 <스킬경로>/scripts/flow_map.py --write   # flow.yaml 에서 flow.md 
 - 스킬 원칙이나 금지 표현을 크게 바꾼 뒤에 다시 돌린다. 돌리는 법은 `tests/writing-tasks/README.md` 에 있다.
 
 ```bash
-python3 <스킬경로>/scripts/score_writing_tasks.py --prompt issue-01       # 글 쓰는 쪽에 줄 지시문
-python3 <스킬경로>/scripts/score_writing_tasks.py baseline --compare skill  # 두 결과 폴더 비교
+bash <스킬경로>/scripts/check-writing score --prompt issue-01       # 글 쓰는 쪽에 줄 지시문
+bash <스킬경로>/scripts/check-writing score baseline --compare skill  # 두 결과 폴더 비교
 ```
 
 ## 검수 점검표
@@ -477,5 +474,5 @@ python3 <스킬경로>/scripts/score_writing_tasks.py baseline --compare skill  
 - (2026-11-15) `에 있어서` 는 "있다 + -어서"(존재·이유)와 모양이 같다. 검사기는 장소 명사 뒤, 쉼표 앞, `있어서는 안` 꼴만 뺀다. 그 밖의 존재 용법은 `writer:allow` 로 면제한다 (#126).
 - (2026-11-15) 출판물 원고는 통째로 고쳐 쓰지 않는다. 저작권이 있는 글은 위반 유형 집계와 짧은 고친 예만 낸다. 검사기 테스트 예문도 직접 쓴 문장만 넣는다 (#126).
 - (2026-11-17) `~의`·`~적`·`것`·`~들` 은 하나만 나와도 잡으면 거의 모든 문장이 걸린다. 한 문장에 3번 이상일 때만 경고한다. `회의`·`목적`·`만들` 처럼 모양만 같은 낱말은 경계 조건으로 뺐고, 남은 오탐은 경고라 종료 코드를 바꾸지 않는다 (#137).
-- (2026-11-17) 윈도우의 Python 은 하위 프로세스 출력을 CP949 로 읽는다. 호환 계층이 Go 엔진의 UTF-8 JSON 을 읽지 못해 `encoding="utf-8"` 을 고정했다. 윈도우 실기 검증은 CI 의 `windows-latest` 잡이 한다 (#137).
+- (2026-11-17) 윈도우의 Python 은 하위 프로세스 출력을 CP949 로 읽는다. 호환 계층이 Go 엔진의 UTF-8 JSON 을 읽지 못해 `encoding="utf-8"` 을 고정했다. 윈도우 실기 검증은 CI 의 `windows-latest` 잡이 한다 (#137). 호환 계층은 #331 에서 지웠다.
 - (2026-11-17) 증시 리포트 두 편을 같은 날 네이버 블로그 글 12개와 비교했다. 문장 길이 중앙값은 33자로 가장 짧았지만 해석이 없어 가장 잘 쓴 글에 밀렸다. 문장 규칙만으로는 해설 글의 질이 나오지 않는다. "해설·분석 글" 형식과 점검표를 더했다 (#141).

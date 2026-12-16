@@ -33,8 +33,6 @@
     {"id": "BOUND-NOUNS", "kind": "경계", "rule": "참고: 한 문장에 의존명사 것·수·점이 3회 이상 나온다.", "test": "go/structure_test.go::TestStructureRules"},
     {"id": "NOTE-EXIT-CODE", "kind": "정상", "rule": "참고는 `--strict` 에서도 종료 코드를 바꾸지 않는다.", "test": "go/structure_test.go::TestNotesDoNotChangeTheExitCode"},
     {"id": "PROSE-SKIPS-STRUCTURE", "kind": "오탐", "rule": "문단·목록 검사는 `--prose` 에서 건너뛴다.", "test": "go/structure_test.go::TestStructureRules"},
-    {"id": "MORPH-OPTIONAL", "kind": "도구오류", "rule": "kiwipiepy 가 없으면 안내만 하고 건너뛴다.", "test": "tests/test_check_writing.py::test_morph_is_skipped_without_kiwipiepy"},
-    {"id": "MORPH-CONTRACTED", "kind": "정상", "rule": "`건`·`게`·`걸` 같은 준말도 `것` 으로 센다.", "test": "tests/test_check_writing.py::test_morph_counts_contracted_bound_nouns"},
     {"id": "REDUNDANT-PAIRS", "kind": "경계", "rule": "뜻이 같은 말을 겹쳐 쓴 표현이다(배상복).", "test": "go/checks_test.go::TestRedundantPairsCatchAndSpare"},
     {"id": "STACKED-PARTICLES", "kind": "경계", "rule": "이오덕이 지적한 일본어 투 가운데 `일본어 투` 절에 없던 것이다.", "test": "go/checks_test.go::TestStackedParticlesCatchAndSpare"},
     {"id": "STRETCHED-PREDICATES", "kind": "경계", "rule": "한 낱말로 끝낼 서술어를 늘인 표현이다(배상복·김정선).", "test": "go/checks_test.go::TestStretchedPredicatesCatchAndSpare"},
@@ -47,13 +45,13 @@
     {"id": "LLM-MODEL-REQUIRED", "kind": "도구오류", "rule": "`WRITER_LLM_MODEL` 은 필수다.", "test": "go/llm_test.go::TestBaseURLRequiresModel"},
     {"id": "LLM-SECRET-BLOCK", "kind": "실패", "rule": "시크릿 차단은 엔드포인트를 바꿔도 그대로다.", "test": "go/llm_test.go::TestSecretIsBlockedOnCustomEndpoint"},
     {"id": "LLM-DEFAULT-UPSTAGE", "kind": "정상", "rule": "지정하지 않으면 Upstage 를 부른다.", "test": "go/llm_test.go::TestDefaultEndpointIsUpstage"},
-    {"id": "TASKS-FORMAT", "kind": "정상", "rule": "과제는 이슈 본문, 공지, 장애 보고, 회의록 요약에 3개씩 12개다.", "test": "tests/test_writing_tasks.py::test_twelve_tasks_three_per_kind"},
-    {"id": "TASKS-SCORER", "kind": "실패", "rule": "채점기는 꼭 들어갈 사실, 첫머리의 결론, 넣으면 안 되는 내용, 검사기 오류, 원문 대조 오류를 본다.", "test": "tests/test_writing_tasks.py::test_bad_notice_loses_the_points_it_should"},
-    {"id": "TASKS-BLIND", "kind": "경계", "rule": "`--blind` 가 어느 쪽 글인지 가린 비교지를 만든다.", "test": "tests/test_writing_tasks.py::test_blind_sheet_hides_which_folder_wrote_what"},
-    {"id": "FLOW-COVERS", "kind": "정상", "rule": "지도에 없는 절·옵션·환경변수·파일이 있으면 검증이 실패한다.", "test": "tests/test_flow_map.py::test_map_covers_the_whole_skill"},
-    {"id": "FLOW-OPTION", "kind": "실패", "rule": "스크립트에 옵션이나 환경변수를 더하면 지도에도 적는다.", "test": "tests/test_flow_map.py::test_new_script_option_must_be_on_the_map"},
-    {"id": "FLOW-GATES", "kind": "경계", "rule": "쓰기·고치기·요약 어느 길로 가도 검사기와 점검표를 거쳐야 끝난다.", "test": "tests/test_flow_map.py::test_every_work_path_passes_the_checker_and_a_checklist"},
-    {"id": "FLOW-MD-DRIFT", "kind": "실패", "rule": "`flow.md` 는 손으로 고치지 않는다.", "test": "tests/test_flow_map.py::test_flow_md_must_be_regenerated"},
-    {"id": "FLOW-YAML-SUBSET", "kind": "도구오류", "rule": "`flow.yaml` 은 YAML 가운데 맵, 목록, 큰따옴표 문자열만 쓴다.", "test": "tests/test_flow_map.py::test_values_that_yaml_reads_differently_are_errors"}
+    {"id": "TASKS-FORMAT", "kind": "정상", "rule": "과제는 이슈 본문, 공지, 장애 보고, 회의록 요약에 3개씩 12개다.", "test": "go/score_test.go::TestTwelveTasksThreePerKind"},
+    {"id": "TASKS-SCORER", "kind": "실패", "rule": "채점기는 꼭 들어갈 사실, 첫머리의 결론, 넣으면 안 되는 내용, 검사기 오류, 원문 대조 오류를 본다.", "test": "go/score_test.go::TestBadNoticeLosesThePointsItShould"},
+    {"id": "TASKS-BLIND", "kind": "경계", "rule": "`--blind` 가 어느 쪽 글인지 가린 비교지를 만든다.", "test": "go/score_test.go::TestBlindSheetHidesWhichFolderWroteWhat"},
+    {"id": "FLOW-COVERS", "kind": "정상", "rule": "지도에 없는 절·옵션·환경변수·파일이 있으면 검증이 실패한다.", "test": "go/flow_test.go::TestMapCoversTheWholeSkill"},
+    {"id": "FLOW-OPTION", "kind": "실패", "rule": "스크립트에 옵션이나 환경변수를 더하면 지도에도 적는다.", "test": "go/flow_test.go::TestNewScriptOptionMustBeOnTheMap"},
+    {"id": "FLOW-GATES", "kind": "경계", "rule": "쓰기·고치기·요약 어느 길로 가도 검사기와 점검표를 거쳐야 끝난다.", "test": "go/flow_test.go::TestEveryWorkPathPassesTheCheckerAndAChecklist"},
+    {"id": "FLOW-MD-DRIFT", "kind": "실패", "rule": "`flow.md` 는 손으로 고치지 않는다.", "test": "go/flow_test.go::TestFlowMdMustBeRegenerated"},
+    {"id": "FLOW-YAML-SUBSET", "kind": "도구오류", "rule": "`flow.yaml` 은 YAML 가운데 맵, 목록, 큰따옴표 문자열만 쓴다.", "test": "go/flow_test.go::TestValuesThatYAMLReadsDifferentlyAreErrors"}
   ]
 }

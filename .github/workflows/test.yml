@@ -23,8 +23,8 @@ jobs:
         with:
           go-version: "1.22"
           cache: false
-      # dok3-writer-kr 테스트가 쓰는 Go 글쓰기 검사기를 먼저 만든다 (agents-scaffold bats 잡과 같음)
-      - name: Build and check Go writing checker
+      # dok3-writer-kr 의 Go 코드 형식과 vet. go test 는 아래 스킬 테스트 러너가 돌린다 (#331)
+      - name: gofmt and go vet (dok3-writer-kr)
         working-directory: skills/dok3-writer-kr/go
         env:
           GOTOOLCHAIN: local
@@ -32,11 +32,8 @@ jobs:
         run: |
           test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
           go vet ./...
-          go test ./...
-          go build -trimpath -o "$RUNNER_TEMP/check-writing" .
-          echo "CHECK_WRITING_BIN=$RUNNER_TEMP/check-writing" >> "$GITHUB_ENV"
 
-      # 스킬별 tests/test_*.py. DB·Go·React·브라우저가 필요한 단언은 여기선 skip 되고
+      # 스킬별 tests/test_*.py 와 go/ 의 go test. DB·Go·React·브라우저가 필요한 단언은 여기선 skip 되고
       # skills-*.yml 의 경로 필터 워크플로가 그 도구를 깔고 skip 없이 돌린다 (#260).
       - uses: oven-sh/setup-bun@v2
         with:
