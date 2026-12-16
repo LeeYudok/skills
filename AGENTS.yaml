@@ -6,10 +6,10 @@ schema_version: '1.0'
 
 meta:
   name: skills
-  description: 'Agent skill SSOT. One skills/ tree is linked into Claude Code, Codex, Antigravity, Pi, Hermes and OpenCode'
+  description: 'Agent skill SSOT. One skills/ tree is linked into Claude Code, Codex, Antigravity, Pi, Hermes, OpenCode and omp'
   owner: dok123
   license: 'Apache-2.0 (LICENSE, NOTICE)'
-  updated: '2026-11-29'
+  updated: '2026-12-17'
   repo_url: 'https://github.com/LeeYudok/skills'
   tracker: github
   issue_tracker_url: 'https://github.com/LeeYudok/skills/issues'
@@ -47,7 +47,7 @@ nodes:
   path: presets/skills/personal/.claude/agents
 - id: installer
   type: bash-script
-  label: 'Links skills into every runtime, registers Hermes external_dirs, --verify/--list'
+  label: 'Links skills (a whole group, or one with --skill) into every runtime, registers Hermes external_dirs, --verify/--list'
   path: scripts/install-skills.sh
 - id: installer-tests
   type: bash-test
@@ -75,11 +75,11 @@ nodes:
   path: .github/workflows/skills-pg.yml
 - id: rt-claude
   type: runtime
-  label: 'Claude Code reads ~/.claude/skills'
+  label: 'Claude Code reads ~/.claude/skills (OpenCode and omp too)'
   path: '~/.claude/skills'
 - id: rt-agents
   type: runtime
-  label: 'Codex, Pi and OpenCode read ~/.agents/skills; Hermes via skills.external_dirs'
+  label: 'Codex, Pi, OpenCode and omp read ~/.agents/skills; Hermes via skills.external_dirs'
   path: '~/.agents/skills'
 - id: rt-agy
   type: runtime
@@ -112,6 +112,7 @@ edges:
 
 commands:
   install: 'scripts/install-skills.sh --personal --with-agent'
+  install_one: 'scripts/install-skills.sh --skill <name>'
   verify: 'scripts/install-skills.sh --personal --with-agent --verify'
   list: 'scripts/install-skills.sh --personal --list'
   uninstall: 'scripts/install-skills.sh --personal --with-agent --uninstall'
