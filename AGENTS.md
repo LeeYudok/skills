@@ -30,9 +30,12 @@
 | Antigravity (agy) | `~/.gemini/config/skills/` |
 | Pi | `~/.agents/skills/` |
 | OpenCode | `~/.agents/skills/`·`~/.claude/skills/` |
+| omp (oh-my-pi) | `~/.agents/skills/`·`~/.claude/skills/` |
 | Hermes | `~/.hermes/config.yaml` 의 `skills.external_dirs` 에 `~/.agents/skills` 등록 |
 
 링크 끝의 `SKILL.md` 는 실제 파일이어야 한다. Codex 는 심링크된 `SKILL.md` 파일을 건너뛴다.
+
+한 스킬만 모든 런타임에 걸려면 `scripts/install-skills.sh --skill <이름>` 을 쓴다. 링크 대상이 그룹 설치와 같아서, 나중에 그룹 전체를 설치하면 그 스킬은 skip 된다. `--verify` 는 Codex·agy 에이전트·omp 를 각 CLI 출력으로 확인한다(omp 는 `omp render-system`). omp 에이전트는 `~/.omp/agent/agents` 를 따로 쓰므로 이 리포가 걸지 않는다.
 
 ## 작업 규칙
 
