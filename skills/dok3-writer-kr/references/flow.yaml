@@ -235,8 +235,8 @@ nodes:
       - 시크릿처럼 보이는 문자열이 있으면 스크립트가 멈춘다.
       - 종료 코드 2(키 없음, 모델 없음, 시크릿, 호출 실패)면 이 단계를 건너뛰고 직접 고친다.
     doc:
-      - Upstage 1차 교정 — `scripts/upstage_proofread.py`
-    uses: [upstage-proofread]
+      - LLM 1차 교정 — `check-writing proofread`
+    uses: [proofread]
     next:
       - to: r-compare
         when: 후보가 나왔다
@@ -417,8 +417,8 @@ nodes:
       - 원문이 12,000자를 넘으면 단락 경계에서 나눠 요약한 뒤 합친다.
       - 종료 코드 2 면 직접 쓴다.
     doc:
-      - Upstage 요약 — `scripts/upstage_summarize.py`
-    uses: [upstage-summarize]
+      - LLM 요약 — `check-writing summarize`
+    uses: [summarize]
     next:
       - to: s-source
         when: 후보가 나왔다
@@ -719,7 +719,7 @@ tools:
   check-writing:
     title: 글 검사기 (bash 래퍼와 Go 엔진)
     path: scripts/check-writing
-    source: go/main.go
+    source: [scripts/check-writing, go/main.go, go/engine.go, go/rules.go, go/profile.go, go/prose.go, go/structure.go, go/facts.go]
     run: bash <스킬경로>/scripts/check-writing [옵션] 글.md
     options:
       "-": 표준 입력
@@ -759,15 +759,18 @@ tools:
       "1": 글 검사 위반
       "2": 실행 불가
 
-  upstage-proofread:
+  proofread:
     title: LLM 1차 교정
-    path: scripts/upstage_proofread.py
-    run: python3 <스킬경로>/scripts/upstage_proofread.py 글.md -o 고친글.md
+    path: scripts/check-writing
+    source: [go/llm.go, go/proofread.go]
+    run: bash <스킬경로>/scripts/check-writing proofread 글.md -o 고친글.md
     options:
       -o: --output 과 같다
       --output: 고친 글을 쓸 파일. 기본은 표준 출력
       --chat: 채팅 대화체
       --profile: 표기 프로필
+      --help: 사용법
+      -h: --help 와 같다
     env:
       UPSTAGE_API_KEY: Upstage 키. 없으면 key_file 에서 읽는다
       WRITER_LLM_BASE_URL: OpenAI 호환 사내 엔드포인트. 지정하면 Upstage 를 부르지 않는다
@@ -779,17 +782,20 @@ tools:
       "1": 고친 글에 검사기 오류가 남았다
       "2": 시크릿으로 보이는 문자열, 키 없음, 모델 없음, 호출 실패
 
-  upstage-summarize:
+  summarize:
     title: LLM 요약
-    path: scripts/upstage_summarize.py
-    run: python3 <스킬경로>/scripts/upstage_summarize.py 원문.md --lines 3 -o 요약.md
+    path: scripts/check-writing
+    source: [go/summarize.go]
+    run: bash <스킬경로>/scripts/check-writing summarize 원문.md --lines 3 -o 요약.md
     options:
       -o: --output 과 같다
       --output: 요약을 쓸 파일. 기본은 표준 출력
       --lines: 요약 줄 수 상한. 기본 3
       --chat: 채팅 대화체
       --profile: 표기 프로필
-    env_from: upstage-proofread
+      --help: 사용법
+      -h: --help 와 같다
+    env_from: proofread
     exit:
       "0": 요약에 검사기와 원문 대조 오류가 없다
       "1": 요약에 오류가 남았다
@@ -870,16 +876,14 @@ files:
   references/profiles/README.md: 표기 프로필 작성법
   scripts/check-writing: 검사기 bash 래퍼
   scripts/check_writing.py: 검사기의 Python 호환 계층
-  scripts/upstage_proofread.py: LLM 1차 교정
-  scripts/upstage_summarize.py: LLM 요약
   scripts/score_writing_tasks.py: 쓰기 과제 채점기
   scripts/build-binaries.sh: 반입용 바이너리 교차 빌드
   scripts/flow_map.py: 지도 검증과 flow.md 생성
-  go/: 검사기 Go 엔진과 그 테스트
+  go/: 검사기 Go 엔진, LLM 교정·요약 하위 명령과 그 테스트
   tests/claims.json: 문서의 단언과 그 단언을 확인하는 테스트의 짝
   tests/triggers.json: 스킬 발동 평가 질문. 발동해야 하는 질문과 발동하면 안 되는 질문
   tests/fixtures/: 검사기 테스트 자료. 기존 결과 64개 사례, 규칙별 예문, 프로필 예
   tests/writing-tasks/: 품질 평가 과제 12개와 원자료
-  tests/test_check_writing.py: 호환 계층, 교정, 요약 테스트. 검사기 판정은 go 폴더의 테스트가 본다
+  tests/test_check_writing.py: Python 호환 계층 테스트. 검사기와 교정·요약은 go 폴더의 테스트가 본다
   tests/test_writing_tasks.py: 쓰기 과제와 채점기 테스트
   tests/test_flow_map.py: 지도 검증기 테스트

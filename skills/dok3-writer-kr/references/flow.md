@@ -135,7 +135,7 @@ flowchart TD
 |---|---|---|---|---|
 | `r-check`<br>검사기로 기계 위반부터 찾는다<br>(도구) | 문체 단계에서 고른 모드와 프로필로 돌린다.<br>오류와 경고 목록을 고칠 곳의 출발점으로 삼는다. | 고칠 때 | `scripts/check-writing` | `r-llm-gate` |
 | `r-llm-gate`<br>LLM 1차 교정을 쓸 것인가<br>(갈림) | 글이 길거나 번역투가 많을 때만 쓴다.<br>키(UPSTAGE_API_KEY)나 사내 엔드포인트(WRITER_LLM_BASE_URL)가 있어야 한다.<br>고객 데이터와 비공개 문서는 외부 API 로 보내지 않는다. |  |  | `r-proofread` — 조건을 모두 채운다<br>`r-sentences` — 하나라도 아니다 |
-| `r-proofread`<br>LLM 으로 교정 후보를 만든다<br>(도구) | 금지 표현 목록을 프롬프트에 넣어 고친다.<br>검사기에 오류가 남으면 그 목록을 붙여 한 번 더 고친다.<br>시크릿처럼 보이는 문자열이 있으면 스크립트가 멈춘다.<br>종료 코드 2(키 없음, 모델 없음, 시크릿, 호출 실패)면 이 단계를 건너뛰고 직접 고친다. | Upstage 1차 교정 — `scripts/upstage_proofread.py` | `scripts/upstage_proofread.py` | `r-compare` — 후보가 나왔다<br>`r-sentences` — 종료 코드 2 다 |
+| `r-proofread`<br>LLM 으로 교정 후보를 만든다<br>(도구) | 금지 표현 목록을 프롬프트에 넣어 고친다.<br>검사기에 오류가 남으면 그 목록을 붙여 한 번 더 고친다.<br>시크릿처럼 보이는 문자열이 있으면 스크립트가 멈춘다.<br>종료 코드 2(키 없음, 모델 없음, 시크릿, 호출 실패)면 이 단계를 건너뛰고 직접 고친다. | LLM 1차 교정 — `check-writing proofread` | `scripts/check-writing` | `r-compare` — 후보가 나왔다<br>`r-sentences` — 종료 코드 2 다 |
 | `r-compare`<br>후보를 원문과 문장 단위로 대조한다<br>(관문) | 뜻·수치·이름·코드가 바뀐 곳을 찾는다.<br>바뀐 곳은 원문으로 되돌린다.<br>**통과 조건**: 후보와 원문의 뜻·수치·이름·코드가 같다 |  |  | `r-sentences` |
 | `r-sentences`<br>문장마다 원칙과 금지 표현을 적용한다<br>(단계) | 뜻과 사실관계는 바꾸지 않는다.<br>인용문, 고유명사, 코드, 명령어, 표 안의 값은 고치지 않는다.<br>출판물 원고는 통째로 고쳐 쓰지 않는다. 위반 유형 집계와 짧은 고친 예만 낸다. | 원칙 2. 단문 — 한 문장에 생각 하나<br>원칙 3. 필요 없는 것은 뺀다<br>원칙 5. 구체적으로, 말하듯이 | `references/banned-expressions.md` | `check` |
 
@@ -146,7 +146,7 @@ flowchart TD
 | `s-kind`<br>요약 종류와 줄 수를 고른다<br>(단계) | 독자와 쓰임새를 정한다.<br>종류는 한 줄, 세 줄, 단락, 구조, 변경, 긴 문서 가운데 하나다.<br>분량을 정하지 않은 요청은 세 줄이다. 핵심만은 한 줄, TL;DR 은 세 줄이다.<br>문체는 놓일 자리를 따른다. 채팅 요약은 대화체, 이슈·문서 요약은 문어체다. | 요약할 때<br>요약<br>요약 종류 |  | `s-mark` |
 | `s-mark`<br>원문에서 결론·근거·할 일·미결을 찾는다<br>(단계) | 원문이 정한 것이나 결과가 결론이다.<br>결정, 할 일, 미결을 따로 표시한다.<br>원문이 길면 절 단위로 나눠 요약한 뒤 합친다. 근거 위치를 남긴다. | 요약 원칙 |  | `s-llm-gate` |
 | `s-llm-gate`<br>LLM 요약을 쓸 것인가<br>(갈림) | 원문이 길어 컨텍스트를 많이 차지할 때 쓴다.<br>키나 사내 엔드포인트가 있어야 한다.<br>고객 데이터와 비공개 문서는 외부 API 로 보내지 않는다. |  |  | `s-summarize` — 조건을 모두 채운다<br>`s-draft` — 하나라도 아니다 |
-| `s-summarize`<br>LLM 으로 요약 후보를 만든다<br>(도구) | 줄마다 역할을 정해 요청한다. 세 줄이면 결론, 핵심 근거·원인, 할 일·미결이다.<br>스크립트가 후보를 원문과 대조하고 오류가 있으면 한 번 더 고친다.<br>원문이 12,000자를 넘으면 단락 경계에서 나눠 요약한 뒤 합친다.<br>종료 코드 2 면 직접 쓴다. | Upstage 요약 — `scripts/upstage_summarize.py` | `scripts/upstage_summarize.py` | `s-source` — 후보가 나왔다<br>`s-draft` — 종료 코드 2 다 |
+| `s-summarize`<br>LLM 으로 요약 후보를 만든다<br>(도구) | 줄마다 역할을 정해 요청한다. 세 줄이면 결론, 핵심 근거·원인, 할 일·미결이다.<br>스크립트가 후보를 원문과 대조하고 오류가 있으면 한 번 더 고친다.<br>원문이 12,000자를 넘으면 단락 경계에서 나눠 요약한 뒤 합친다.<br>종료 코드 2 면 직접 쓴다. | LLM 요약 — `check-writing summarize` | `scripts/check-writing` | `s-source` — 후보가 나왔다<br>`s-draft` — 종료 코드 2 다 |
 | `s-draft`<br>요약 종류의 형식으로 초안을 쓴다<br>(단계) | 결론을 첫 줄에 쓴다.<br>원문에 없는 내용·해석·평가·추측을 더하지 않는다.<br>수치·날짜·시각·이름·이슈 번호·경로·명령은 원문 표기 그대로 옮긴다.<br>원문의 약, 추정, 확인하지 못했다는 지우지 않는다.<br>정하지 않은 것을 정한 것처럼 쓰지 않는다. | 요약 원칙<br>요약 종류 |  | `s-source` |
 | `s-source`<br>검사기로 원문과 대조한다<br>(도구) | --source 에 원문을, --lines 에 줄 수를 준다.<br>문체 모드와 프로필 옵션도 함께 준다. | 검사기 — Go `scripts/check-writing` | `scripts/check-writing` | `s-fix` — 종료 코드 1 (오류가 있다)<br>`s-broken` — 종료 코드 2 (실행 불가)<br>`s-numbers` — 종료 코드 0 |
 | `s-broken`<br>검사기가 실행되지 않는 원인을 푼다<br>(단계) | 오류 메시지를 읽는다. 원문과 요약을 모두 표준 입력으로 줄 수는 없다.<br>실행 환경은 tool-setup 단계의 방법으로 맞춘다.<br>풀리지 않으면 대조 없이 끝내지 않는다. 대조하지 못했다고 보고한다. | 폐쇄망·윈도우 — 빌드한 바이너리 쓰기 |  | `s-source` |
@@ -312,10 +312,10 @@ python3 <스킬경로>/scripts/check_writing.py [검사기 옵션] 글.md
 | 종료 코드 | `1` | 글 검사 위반 |
 | 종료 코드 | `2` | 실행 불가 |
 
-### LLM 1차 교정 — `scripts/upstage_proofread.py`
+### LLM 1차 교정 — `scripts/check-writing`
 
 ```bash
-python3 <스킬경로>/scripts/upstage_proofread.py 글.md -o 고친글.md
+bash <스킬경로>/scripts/check-writing proofread 글.md -o 고친글.md
 ```
 
 | 구분 | 이름 | 뜻 |
@@ -324,6 +324,8 @@ python3 <스킬경로>/scripts/upstage_proofread.py 글.md -o 고친글.md
 | 옵션 | `--output` | 고친 글을 쓸 파일. 기본은 표준 출력 |
 | 옵션 | `--chat` | 채팅 대화체 |
 | 옵션 | `--profile` | 표기 프로필 |
+| 옵션 | `--help` | 사용법 |
+| 옵션 | `-h` | --help 와 같다 |
 | 환경변수 | `UPSTAGE_API_KEY` | Upstage 키. 없으면 key_file 에서 읽는다 |
 | 환경변수 | `WRITER_LLM_BASE_URL` | OpenAI 호환 사내 엔드포인트. 지정하면 Upstage 를 부르지 않는다 |
 | 환경변수 | `WRITER_LLM_MODEL` | 사내 엔드포인트의 모델 이름. 엔드포인트를 지정하면 필수다 |
@@ -333,10 +335,10 @@ python3 <스킬경로>/scripts/upstage_proofread.py 글.md -o 고친글.md
 | 종료 코드 | `1` | 고친 글에 검사기 오류가 남았다 |
 | 종료 코드 | `2` | 시크릿으로 보이는 문자열, 키 없음, 모델 없음, 호출 실패 |
 
-### LLM 요약 — `scripts/upstage_summarize.py`
+### LLM 요약 — `scripts/check-writing`
 
 ```bash
-python3 <스킬경로>/scripts/upstage_summarize.py 원문.md --lines 3 -o 요약.md
+bash <스킬경로>/scripts/check-writing summarize 원문.md --lines 3 -o 요약.md
 ```
 
 | 구분 | 이름 | 뜻 |
@@ -346,6 +348,8 @@ python3 <스킬경로>/scripts/upstage_summarize.py 원문.md --lines 3 -o 요�
 | 옵션 | `--lines` | 요약 줄 수 상한. 기본 3 |
 | 옵션 | `--chat` | 채팅 대화체 |
 | 옵션 | `--profile` | 표기 프로필 |
+| 옵션 | `--help` | 사용법 |
+| 옵션 | `-h` | --help 와 같다 |
 | 환경변수 | `UPSTAGE_API_KEY` | Upstage 키. 없으면 key_file 에서 읽는다 |
 | 환경변수 | `WRITER_LLM_BASE_URL` | OpenAI 호환 사내 엔드포인트. 지정하면 Upstage 를 부르지 않는다 |
 | 환경변수 | `WRITER_LLM_MODEL` | 사내 엔드포인트의 모델 이름. 엔드포인트를 지정하면 필수다 |
@@ -441,17 +445,15 @@ python3 <스킬경로>/scripts/flow_map.py --check
 | `references/profiles/README.md` | 표기 프로필 작성법 |
 | `scripts/check-writing` | 검사기 bash 래퍼 |
 | `scripts/check_writing.py` | 검사기의 Python 호환 계층 |
-| `scripts/upstage_proofread.py` | LLM 1차 교정 |
-| `scripts/upstage_summarize.py` | LLM 요약 |
 | `scripts/score_writing_tasks.py` | 쓰기 과제 채점기 |
 | `scripts/build-binaries.sh` | 반입용 바이너리 교차 빌드 |
 | `scripts/flow_map.py` | 지도 검증과 flow.md 생성 |
-| `go/` | 검사기 Go 엔진과 그 테스트 |
+| `go/` | 검사기 Go 엔진, LLM 교정·요약 하위 명령과 그 테스트 |
 | `tests/claims.json` | 문서의 단언과 그 단언을 확인하는 테스트의 짝 |
 | `tests/triggers.json` | 스킬 발동 평가 질문. 발동해야 하는 질문과 발동하면 안 되는 질문 |
 | `tests/fixtures/` | 검사기 테스트 자료. 기존 결과 64개 사례, 규칙별 예문, 프로필 예 |
 | `tests/writing-tasks/` | 품질 평가 과제 12개와 원자료 |
-| `tests/test_check_writing.py` | 호환 계층, 교정, 요약 테스트. 검사기 판정은 go 폴더의 테스트가 본다 |
+| `tests/test_check_writing.py` | Python 호환 계층 테스트. 검사기와 교정·요약은 go 폴더의 테스트가 본다 |
 | `tests/test_writing_tasks.py` | 쓰기 과제와 채점기 테스트 |
 | `tests/test_flow_map.py` | 지도 검증기 테스트 |
 

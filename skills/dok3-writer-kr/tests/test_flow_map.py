@@ -75,17 +75,16 @@ class Omissions(unittest.TestCase):
         self.assertEqual(self.found(), "")
 
     def test_new_script_option_must_be_on_the_map(self):
-        self.edit("scripts/upstage_summarize.py", 'ap.add_argument("--chat"',
-                  'ap.add_argument("--tone", help="말투")\n    ap.add_argument("--chat"')
-        self.assertIn("tools.upstage-summarize: 지도에 없는 옵션: --tone", self.found())
+        self.edit("go/summarize.go", 'case arg == "--chat":', 'case arg == "--tone":\n\t\tcase arg == "--chat":')
+        self.assertIn("tools.summarize: 지도에 없는 옵션: --tone", self.found())
 
     def test_new_checker_option_must_be_on_the_map(self):
         self.edit("go/main.go", 'case arg == "--chat":', 'case arg == "--quiet":\n\t\tcase arg == "--chat":')
         self.assertIn("tools.check-writing: 지도에 없는 옵션: --quiet", self.found())
 
     def test_new_environment_variable_must_be_on_the_map(self):
-        self.edit("scripts/upstage_proofread.py", 'os.environ.get("UPSTAGE_API_KEY")', 'os.environ.get("WRITER_LLM_TIMEOUT") or os.environ.get("UPSTAGE_API_KEY")')
-        self.assertIn("tools.upstage-proofread: 지도에 없는 환경변수: WRITER_LLM_TIMEOUT", self.found())
+        self.edit("go/llm.go", 'os.Getenv("UPSTAGE_API_KEY")', 'os.Getenv("WRITER_LLM_TIMEOUT") + os.Getenv("UPSTAGE_API_KEY")')
+        self.assertIn("tools.proofread: 지도에 없는 환경변수: WRITER_LLM_TIMEOUT", self.found())
 
     def test_removed_option_must_leave_the_map(self):
         self.edit("references/flow.yaml", "      --seed: --blind 의 섞는 순서\n", "      --seed: --blind 의 섞는 순서\n      --rounds: 반복 횟수\n")

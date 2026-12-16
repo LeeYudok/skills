@@ -31,7 +31,40 @@ Usage: check-writing [--chat] [--prose] [--strict] [--max-len N] [--rules FILE] 
   --rules F     금지 표현 표. 지정하지 않으면 환경변수 CHECK_WRITING_RULES, 실행 파일 위쪽의 references/ 순으로 찾는다
   --profile P   표기 프로필. 규칙 파일 옆 profiles/P.md 를 읽는다(.md 경로도 된다). 기본 doksam
 심각도: 오류 → 종료 코드 1, 경고 → --strict 일 때만 1, 참고 → 종료 코드에 영향 없음
-종료 코드: 0 오류 없음, 1 글 검사 위반, 2 실행 불가`
+종료 코드: 0 오류 없음, 1 글 검사 위반, 2 실행 불가
+
+하위 명령 (check-writing [--rules FILE] <명령> --help 로 자세히 본다)
+  proofread     LLM 1차 교정과 검사
+  summarize     LLM 요약과 원문 대조`
+
+// subcommand 는 검사 말고 다른 일을 하는 하위 명령이다. rules 는 금지 표현 표의 경로다.
+type subcommand func(args []string, rules string, stdin io.Reader, stdout, stderr io.Writer) int
+
+var subcommands = map[string]subcommand{
+	"proofread": runProofread,
+	"summarize": runSummarize,
+}
+
+// splitSubcommand 는 앞에 온 --rules 를 떼고 하위 명령을 찾는다. bash 래퍼가 --rules 를 맨 앞에 붙인다.
+func splitSubcommand(args []string) (subcommand, string, []string) {
+	rules, rest := "", args
+	for len(rest) > 0 {
+		if value, ok := strings.CutPrefix(rest[0], "--rules="); ok {
+			rules, rest = value, rest[1:]
+		} else if rest[0] == "--rules" && len(rest) > 1 {
+			rules, rest = rest[1], rest[2:]
+		} else {
+			break
+		}
+	}
+	if len(rest) == 0 || subcommands[rest[0]] == nil {
+		return nil, "", nil
+	}
+	if rules == "" {
+		rules = defaultRules()
+	}
+	return subcommands[rest[0]], rules, rest[1:]
+}
 
 type options struct {
 	paths   []string
@@ -366,6 +399,9 @@ func report(opts *options, stdin io.Reader, stdout io.Writer) (int, error) {
 }
 
 func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	if command, rules, rest := splitSubcommand(args); command != nil {
+		return command(rest, rules, stdin, stdout, stderr)
+	}
 	opts, err := parseArgs(args, stdout)
 	if errors.Is(err, errHelp) {
 		return 0

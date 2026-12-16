@@ -196,7 +196,7 @@ Closes #N
 ### 고칠 때
 
 1. 검사기로 기계 위반부터 찾는다.
-2. 길거나 번역투가 많은 글은 Upstage 1차 교정을 돌린다(아래).
+2. 길거나 번역투가 많은 글은 LLM 1차 교정을 돌린다(아래).
 3. 문장마다 점검표를 적용한다. 뜻과 사실관계는 바꾸지 않는다.
 4. 고친 글 전체를 낸다. 요청하면 원문과 나란히 보여준다.
 
@@ -260,7 +260,7 @@ bash 래퍼의 첫 실행에는 Go 1.22 이상이 필요하다. 표준 라이브
 - 이미 빌드한 바이너리는 `CHECK_WRITING_BIN=/경로/check-writing`으로 지정한다. 이 경우 Go와 Python 없이 실행한다.
 - `--json`은 파일별 검사 결과와 오류·경고·참고 개수를 JSON으로 출력한다.
 - 종료 코드는 0(오류 없음), 1(글 검사 위반), 2(실행 불가)다. `--strict`는 경고도 위반으로 센다.
-- 기존 `python3 scripts/check_writing.py` 명령과 Upstage 호출부는 호환 계층에서 Go 엔진을 부른다.
+- 기존 `python3 scripts/check_writing.py` 명령은 호환 계층에서 Go 엔진을 부른다.
 - `python3 scripts/check_writing.py --morph 글.md` 는 kiwipiepy 가 설치돼 있으면 형태소로 의존명사를 다시 센다.
   `건`·`게`·`걸` 같은 준말도 `것` 으로 센다. kiwipiepy 가 없으면 안내만 하고 건너뛴다. 종료 코드는 Go 엔진의 값 그대로다.
 
@@ -312,20 +312,20 @@ bash <스킬경로>/scripts/build-binaries.sh <반입경로> linux/arm64
 
 Go 변경은 `<스킬경로>/go` 에서 `gofmt -l .`(출력 없음), `go vet ./...`, `go test ./...` 로 검증한다.
 
-### Upstage 1차 교정 — `scripts/upstage_proofread.py`
+### LLM 1차 교정 — `check-writing proofread`
 
 한국어 교정은 Upstage Solar(`solar-pro4`)가 빠르고 정확하다. 2026-10-04 실측에서 금지 표현 8건을 1.5초 만에 0건으로 줄였다.
 
 ```bash
-python3 <스킬경로>/scripts/upstage_proofread.py 글.md -o 고친글.md
+bash <스킬경로>/scripts/check-writing proofread 글.md -o 고친글.md
 ```
 
 - 금지 표현 목록을 프롬프트에 넣어 고치고, 검사기에 오류가 남으면 그 목록을 붙여 한 번 더 고친다.
 - 결과는 **교정 후보**다. 원문과 비교해 뜻·수치·이름이 바뀌지 않았는지 확인한 뒤에 쓴다. 바뀐 곳은 원문으로 되돌린다.
-- 본문이 외부 API 로 나간다. 고객 데이터·비공개 문서는 보내지 않는다. 시크릿처럼 보이는 문자열이 있으면 스크립트가 멈춘다.
-- 키는 환경변수 `UPSTAGE_API_KEY`, 없으면 `~/workspace/.env.toml` 에서 읽는다. 키가 없으면 이 단계를 건너뛰고 직접 고친다.
+- 본문이 외부 API 로 나간다. 고객 데이터·비공개 문서는 보내지 않는다. 시크릿처럼 보이는 문자열이 있으면 보내지 않고 멈춘다.
+- 키는 환경변수 `UPSTAGE_API_KEY`, 없으면 `~/workspace/.env.toml` 의 최상위나 `[llm]` 표에서 읽는다. 그 파일은 `키 = "값"` 줄만 읽는다. 키가 없으면 이 단계를 건너뛰고 직접 고친다.
 
-폐쇄망에서는 OpenAI 호환 사내 엔드포인트를 부른다(#137). 교정과 요약 스크립트가 같은 환경변수를 읽는다.
+폐쇄망에서는 OpenAI 호환 사내 엔드포인트를 부른다(#137). 교정과 요약 명령이 같은 환경변수를 읽는다.
 
 | 환경변수 | 뜻 |
 |---|---|
@@ -340,15 +340,15 @@ python3 <스킬경로>/scripts/upstage_proofread.py 글.md -o 고친글.md
 - 모델마다 교정 품질이 다르다. 결과가 교정 후보라는 점은 같다. 원문과 비교한 뒤에 쓴다.
 
 ```bash
-WRITER_LLM_BASE_URL=http://llm.internal:8000/v1 WRITER_LLM_MODEL=<모델> python3 <스킬경로>/scripts/upstage_proofread.py 글.md
+WRITER_LLM_BASE_URL=http://llm.internal:8000/v1 WRITER_LLM_MODEL=<모델> bash <스킬경로>/scripts/check-writing proofread 글.md
 ```
 
-### Upstage 요약 — `scripts/upstage_summarize.py`
+### LLM 요약 — `check-writing summarize`
 
 ```bash
-python3 <스킬경로>/scripts/upstage_summarize.py 원문.md                  # 세 줄 요약
-python3 <스킬경로>/scripts/upstage_summarize.py 원문.md --lines 1 --chat  # 채팅용 한 줄
-python3 <스킬경로>/scripts/upstage_summarize.py 원문.md -o 요약.md
+bash <스킬경로>/scripts/check-writing summarize 원문.md                  # 세 줄 요약
+bash <스킬경로>/scripts/check-writing summarize 원문.md --lines 1 --chat  # 채팅용 한 줄
+bash <스킬경로>/scripts/check-writing summarize 원문.md -o 요약.md
 ```
 
 - 줄마다 역할을 정해 요청한다. 세 줄이면 결론 → 핵심 근거·원인 → 할 일·미결이다.

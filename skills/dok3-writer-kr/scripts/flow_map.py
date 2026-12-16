@@ -181,12 +181,14 @@ def script_env(path: Path) -> set[str]:
 
 
 def tool_sources(root: Path, tool: dict) -> list[Path]:
-    """도구의 옵션과 환경변수를 읽을 파일. source 가 Go 파일이면 같은 폴더의 엔진 파일을 모두 본다."""
-    paths = [root / tool["path"]]
-    if source := tool.get("source"):
-        folder = (root / source).parent
-        paths += sorted(p for p in folder.glob("*.go") if not p.name.endswith("_test.go"))
-    return paths
+    """도구의 옵션과 환경변수를 읽을 파일. source 를 적으면 그 파일만, 아니면 path 를 본다.
+
+    하위 명령은 같은 래퍼(path)를 쓰므로 source 로 자기 Go 파일만 고른다 (#331).
+    """
+    source = tool.get("source")
+    if not source:
+        return [root / tool["path"]]
+    return [root / name for name in ([source] if isinstance(source, str) else source)]
 
 
 def skill_files(root: Path) -> list[str]:
@@ -321,7 +323,8 @@ def file_problems(data: dict, root: Path) -> list[str]:
     for nid, node in data["nodes"].items():
         for name in node.get("uses", []):
             if name in tools:
-                used.update(v for k, v in tools[name].items() if k in ("path", "source"))
+                source = tools[name].get("source", [])
+                used.update([tools[name].get("path", ""), *([source] if isinstance(source, str) else source)])
             elif name in files:
                 used.add(name)
             else:
