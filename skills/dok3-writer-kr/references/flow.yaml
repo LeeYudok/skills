@@ -602,12 +602,12 @@ nodes:
     stage: 스킬 관리
     kind: gate
     do:
-      - tests 폴더의 unittest 를 모두 돌린다.
+      - go 폴더의 go test 와 tests 폴더의 unittest 를 모두 돌린다. 저장소의 스킬 테스트 러너가 둘 다 돌린다.
       - flow_map 의 --check 로 지도에 빠진 것이 없는지 본다.
       - SKILL.md 와 금지 표현 파일이 검사기를 통과하는지 본다.
       - description 을 고쳤으면 triggers.json 의 발동 질문도 맞춘다. 형식은 저장소의 test_skill_triggers 가 본다.
     pass: 테스트와 지도 검증이 모두 통과한다
-    uses: [flow-map, tests/test_check_writing.py, tests/test_native_cli.py, tests/test_writing_tasks.py, tests/test_flow_map.py, tests/triggers.json]
+    uses: [flow-map, go/, tests/test_check_writing.py, tests/test_writing_tasks.py, tests/test_flow_map.py, tests/triggers.json]
     next:
       - to: m-eval-gate
 
@@ -880,7 +880,6 @@ files:
   tests/triggers.json: 스킬 발동 평가 질문. 발동해야 하는 질문과 발동하면 안 되는 질문
   tests/fixtures/: 검사기 테스트 자료. 기존 결과 64개 사례, 규칙별 예문, 프로필 예
   tests/writing-tasks/: 품질 평가 과제 12개와 원자료
-  tests/test_check_writing.py: 검사기, 교정, 요약 테스트
-  tests/test_native_cli.py: Go 바이너리 명령행 테스트
+  tests/test_check_writing.py: 호환 계층, 교정, 요약 테스트. 검사기 판정은 go 폴더의 테스트가 본다
   tests/test_writing_tasks.py: 쓰기 과제와 채점기 테스트
   tests/test_flow_map.py: 지도 검증기 테스트

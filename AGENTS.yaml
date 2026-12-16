@@ -63,7 +63,7 @@ nodes:
   path: scripts/commit-msg.sh
 - id: skill-tests
   type: bash-script
-  label: 'Runs each skill tests/test_*.py with unittest, one skill at a time'
+  label: 'Runs each skill tests/test_*.py with unittest and go/ with go test, one skill at a time'
   path: scripts/run-skill-tests.sh
 - id: ci-test
   type: github-workflow
