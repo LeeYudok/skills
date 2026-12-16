@@ -1,10 +1,12 @@
-"""check_writing.py · upstage_proofread.py 회귀 테스트 (stdlib only, 네트워크 없음)."""
+"""Python 호환 계층과 Upstage 교정·요약 스크립트의 테스트 (stdlib only, 네트워크 없음).
+
+검사기 자체의 판정은 go/ 의 Go 테스트가 본다 (#331).
+"""
 
 import importlib.util
 import io
 import json
 import os
-import re
 import sys
 import tempfile
 import unittest
@@ -25,265 +27,21 @@ def load(name):
 
 
 cw = load("check_writing")
-RULES = cw.load_rules()
 
 
-def errors(text, chat=False):
-    return [f for f in cw.check(text, RULES, chat=chat) if f.level == "오류"]
+class CompatLayer(unittest.TestCase):
+    """기존 python3 check_writing.py 명령은 Go 검사기와 같은 결과와 종료 코드를 낸다."""
 
-
-def skill_examples(label):
-    """SKILL.md 예시 절에서 `<label>:` 다음 인용문을 모은다."""
-    lines = (SKILL / "SKILL.md").read_text(encoding="utf-8").splitlines()
-    out = []
-    for i, line in enumerate(lines):
-        if line.strip().startswith(label) and line.strip().endswith(":"):
-            j = i + 1
-            while j < len(lines) and not lines[j].startswith(">"):
-                j += 1
-            out.append(lines[j].lstrip("> ").strip())
-    return out
-
-
-class BannedTable(unittest.TestCase):
-    def test_rules_load_and_compile(self):
-        self.assertGreaterEqual(len(RULES), 40)
-        for r in RULES:
-            self.assertIsInstance(r.pattern, re.Pattern)
-
-    def test_every_row_has_check_column(self):
-        text = (SKILL / "references" / "banned-expressions.md").read_text(encoding="utf-8")
-        for line in text.splitlines():
-            if line.startswith("|") and not set(line.replace("|", "").strip()) <= {"-"}:
-                with self.subTest(row=line):
-                    self.assertEqual(len(cw.split_row(line)), 3, "금지 | 대체 | 검사 세 칸이어야 한다")
-
-    def test_escaped_pipe_is_alternation(self):
-        self.assertEqual(cw.split_row(r"| a | b | `x\|y` |"), ["a", "b", "`x|y`"])
-
-
-def skill_block(label):
-    """SKILL.md 에서 `<label>:` 다음 인용 블록 전체를 '> ' 를 떼어 돌려준다."""
-    lines = (SKILL / "SKILL.md").read_text(encoding="utf-8").splitlines()
-    start = next(i for i, line in enumerate(lines) if line.strip() == f"{label}:")
-    j = start + 1
-    while not lines[j].startswith(">"):
-        j += 1
-    out = []
-    while j < len(lines) and lines[j].startswith(">"):
-        out.append(lines[j][1:].lstrip(" "))
-        j += 1
-    return "\n".join(out)
-
-
-class SkillExamples(unittest.TestCase):
-    """SKILL.md 의 나쁜 예는 잡히고, 고친 예는 통과해야 한다."""
-
-    def test_bad_document_examples_fail(self):
-        bad = skill_examples("나쁜 이슈 문장") + skill_examples("나쁜 공지 문장")
-        self.assertEqual(len(bad), 2)
-        for s in bad:
-            with self.subTest(s=s):
-                self.assertTrue(errors(s), "나쁜 예문이 통과했다")
-
-    def test_fixed_examples_pass(self):
-        fixed = skill_examples("고친 문장")
-        self.assertEqual(len(fixed), 2)
-        for s in fixed:
-            with self.subTest(s=s):
-                self.assertEqual(errors(s), [])
-
-    def test_chat_examples(self):
-        self.assertTrue(errors(skill_examples("나쁜 채팅")[0], chat=True))
-        self.assertEqual(errors(skill_examples("고친 채팅")[0], chat=True), [])
-
-
-class SummaryExamples(unittest.TestCase):
-    """SKILL.md 요약 예시: 나쁜 요약은 원문 대조에 걸리고, 고친 요약은 오류·경고 없이 통과한다 (#118)."""
-
-    def setUp(self):
-        self.source = skill_block("요약 원문")
-
-    def test_bad_summary_is_caught_against_source(self):
-        found = cw.check(skill_block("나쁜 요약 (세 줄)"), RULES, source=self.source, lines=3)
-        errors_found = {f.match for f in found if f.level == "오류"}
-        self.assertTrue({"2026-11-15", "#419", "완벽하게"} <= errors_found, found)
-        warnings = {f.match for f in found if f.level == "경고"}
-        self.assertTrue({"61", "5", "10"} <= warnings, found)
-
-    def test_fixed_summary_passes_against_source(self):
-        found = cw.check(skill_block("고친 요약 (세 줄)"), RULES, source=self.source, lines=3)
-        self.assertEqual(found, [])
-
-
-class SourceCheck(unittest.TestCase):
-    """--source 원문 대조와 --lines 줄 수 상한 (#118)."""
-
-    SOURCE = "2026-11-14 16:00 에 `closed_at` 인덱스를 추가한다(#418). 처리량은 하루 4,000건이다."
-
-    def test_copied_values_pass(self):
-        summary = "- 2026년 11월 14일 16:00 에 `closed_at` 인덱스를 추가한다(#418).\n- 하루 4000건이다."
-        self.assertEqual(cw.check(summary, RULES, source=self.SOURCE, lines=2), [])
-
-    def test_values_missing_from_source(self):
-        summary = "- 2026-11-15 17:00 에 `created_at` 인덱스를 추가한다(#419).\n- 하루 5,000건이다."
-        found = {(f.match, f.level) for f in cw.check(summary, RULES, source=self.SOURCE, lines=1)}
-        self.assertEqual(found, {("2026-11-15", "오류"), ("17:00", "오류"), ("created_at", "오류"),
-                                 ("#419", "오류"), ("5,000", "경고"), ("2줄", "오류")})
-
-    def test_without_source_no_fact_check(self):
-        self.assertEqual(cw.check("- #999 를 고쳤다.", RULES), [])
-
-    def test_cli_source_and_lines(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            source = Path(tmp) / "원문.md"
-            source.write_text(self.SOURCE, encoding="utf-8")
-            summary = Path(tmp) / "요약.md"
-            summary.write_text("- #419 를 고쳤다.\n- 둘째 줄이다.\n", encoding="utf-8")
-            out = io.StringIO()
-            with redirect_stdout(out):
-                code = cw.main(["--source", str(source), "--lines", "1", str(summary)])
-            self.assertEqual(code, 1)
-            self.assertIn("'#419'", out.getvalue())
-            self.assertIn("'2줄'", out.getvalue())
-
-
-class NewBannedRules(unittest.TestCase):
-    """#118 에서 더한 번역투·군더더기 규칙. 잡을 문장과 잡지 않을 문장을 함께 둔다."""
-
-    CASES = [
-        ("설정을 다시 확인할 필요가 있다.", "필요가 있다", "설정을 다시 확인할 필요는 없다."),
-        ("이 작업은 관리자 권한을 필요로 한다.", "을 필요로 한", "이 작업에는 관리자 권한이 필요하다."),
-        ("가장 많이 쓰는 명령 중 하나다.", "가장 많이 쓰는 명령 중 하나", "가장 많이 쓰는 명령은 `ls` 다."),
-        ("경고에도 불구하고 배포했다.", "에도 불구하고", "경고가 있었는데도 배포했다."),
-        ("사용자로 하여금 다시 로그인하게 한다.", "로 하여금", "사용자가 다시 로그인하게 한다."),
-        ("키를 바꾸지 않으면 안 된다.", "지 않으면 안 된", "키를 바꿔야 한다."),
-        ("내일까지 고치도록 하겠습니다.", "도록 하겠", "내일까지 고치겠습니다."),
-        ("롤백하지 않을 수 없다.", "지 않을 수 없", "롤백해야 한다."),
-        ("백필을 수행한다.", "을 수행한", "백필을 돌린다."),
-        ("점검을 실시했다.", "을 실시했", "점검했다."),
-        # 2026-11-15 번역 소설 검사에서 놓친 꼴 (#126). 예문은 직접 썼다.
-        ("문이 저절로 닫혀졌다.", "닫혀졌", "문이 저절로 닫혔다."),
-        ("배포를 실수로 해 버렸다.", "해 버렸", "배포를 실수로 했다."),
-        ("공동생활에 있어서는 인내가 필요하다.", "에 있어서", "공동생활에는 인내가 필요하다."),
-        # 근거 없는 평가어 (#132)
-        ("혁신적인 구조로 바꿨다.", "혁신적", "구조를 모듈 3개로 나눴다."),
-        ("획기적으로 빨라졌다.", "획기적", "응답 시간이 2초에서 0.4초로 줄었다."),
-    ]
-
-    def test_new_rules_catch_and_spare(self):
-        for bad, match, good in self.CASES:
-            with self.subTest(bad=bad):
-                self.assertIn(match, [f.match for f in errors(bad)])
-                self.assertEqual(errors(good), [], good)
-
-
-class Checks(unittest.TestCase):
-    def test_noun_ending_doc_only(self):
-        self.assertTrue(errors("배포를 완료함."))
-        self.assertEqual(errors("배포를 완료함.", chat=True), [])
-        self.assertEqual(errors("설정 파일도 포함."), [], "포함 은 명사형 종결이 아니다")
-
-    def test_iso_time_and_emoji(self):
-        self.assertEqual(errors("2026-10-04T16:00:00+09:00 에 끝났다.")[0].kind, "시각 표기")
-        self.assertEqual(errors("배포가 끝났다 \U0001F680")[0].kind, "이모지")
-        self.assertEqual(errors("2026-10-04 16:00:00.000 에 끝났다."), [])
-
-    def test_skipped_zones(self):
-        text = "\n".join([
-            "```", "에 있어서 되어지다", "```",
-            "`에 있어서` 는 코드다.",
-            "| 에 있어서 | 표 |",
-            "> 에 있어서 인용이다",
-            "에 있어서 면제한다 <!-- writer:allow -->",
-            "<!--", "에 있어서", "-->",
-            "[에 있어서](https://example.com/에-있어서) 링크 글자는 본다",
-        ])
-        found = errors(text)
-        self.assertEqual([f.line for f in found], [11])
-
-    def test_hash_number_is_not_heading(self):
-        found = errors("#418 이슈 관련하여 고쳤다.")
-        self.assertTrue(found, "#418 은 제목이 아니므로 검사해야 한다")
-
-    def test_heading_skips_noun_ending_and_length(self):
-        self.assertEqual(cw.check("## 설치 방법 정리함", RULES), [])
-
-    def test_long_sentence_warning_and_strict(self):
-        long = "가" * 70 + "다."
-        found = cw.check(long, RULES)
-        self.assertEqual([f.level for f in found], ["경고"])
-        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as f:
-            f.write(long)
-        self.addCleanup(os.unlink, f.name)
-        with redirect_stdout(io.StringIO()):
-            self.assertEqual(cw.main([f.name]), 0)
-            self.assertEqual(cw.main(["--strict", f.name]), 1)
-
-    def test_frontmatter_skipped(self):
-        self.assertEqual(errors("---\ndescription: 에 있어서\n---\n본문이다."), [])
-
-    def test_eitsseo_existential_clause_passes(self):
-        # "있다 + -어서" 는 번역투가 아니다 (#126)
-        for text in ("깃대가 마당 한가운데에 있어서 잘 보인다.", "설정이 서버에 있어서 권한이 필요하다.",
-                     "비밀번호가 코드에 있어서는 안 된다.", "전화기가 복도에 있어서, 모두 그곳을 쓴다."):
-            with self.subTest(text=text):
-                self.assertEqual(errors(text), [])
-
-    def test_prose_mode_keeps_translationese_only(self):
-        narration = "그 말에 그는 웃지 않을 수 없었다. " + "가" * 70 + "다."
-        self.assertTrue(cw.check(narration, RULES))
-        self.assertEqual(cw.check(narration, RULES, prose=True), [])
-        found = cw.check("그 일에 대해 오래 생각했다.", RULES, prose=True)
-        self.assertEqual([(f.kind, f.match) for f in found], [("영어 번역투", "에 대해")])
-        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as f:
-            f.write(narration)
-        self.addCleanup(os.unlink, f.name)
-        with redirect_stdout(io.StringIO()):
-            self.assertEqual(cw.main(["--prose", "--strict", f.name]), 0)
-            self.assertEqual(cw.main([f.name]), 1)
-
-
-class StructureRules(unittest.TestCase):
-    """문단·목록 단위 검사와 심각도 3단계 (#132). 예문은 직접 썼다."""
-
-    def levels(self, text, **kw):
-        return {f.kind: f.level for f in cw.check(text, RULES, max_len=200, **kw)}
-
-    def test_repeated_ending_warns_in_a_paragraph_only(self):
-        text = "설정을 바꿀 수 있다. 값을 읽을 수 있다. 결과를 볼 수 있다."
-        self.assertEqual(self.levels(text).get("종결 반복"), "경고")
-        self.assertNotIn("종결 반복", self.levels("설정을 바꿀 수 있다. 값을 읽을 수 있다.\n\n결과를 볼 수 있다."))
-        self.assertNotIn("종결 반복", self.levels("- 설정을 바꿀 수 있다.\n- 값을 읽을 수 있다.\n- 결과를 볼 수 있다."))
-        self.assertNotIn("종결 반복", self.levels("바꿀 수 있어요. 읽을 수 있어요. 볼 수 있어요.", chat=True))
-
-    def test_sentence_initial_conjunctions_warn_at_three(self):
-        self.assertEqual(self.levels("또한 캐시를 지운다. 그리고 서버를 띄운다. 따라서 로그를 본다.").get("문두 접속사"), "경고")
-        self.assertNotIn("문두 접속사", self.levels("또한 캐시를 지운다. 그리고 서버를 띄운다. 로그를 본다."))
-
-    def test_colon_before_a_list_warns_only_after_a_predicate(self):
-        self.assertEqual(self.levels("다음 순서로 진행합니다:\n\n- 이슈를 등록한다").get("콜론 뒤 목록"), "경고")
-        self.assertNotIn("콜론 뒤 목록", self.levels("진행 순서:\n\n- 이슈를 등록한다"))
-        self.assertNotIn("콜론 뒤 목록", self.levels("```\n다음 순서로 진행합니다:\n- 이슈를 등록한다\n```"))
-
-    def test_bound_nouns_are_a_note(self):
-        self.assertEqual(self.levels("확인할 수 있는 것은 값이 다르다는 점이다.").get("의존명사"), "참고")
-        self.assertNotIn("의존명사", self.levels("점수를 수정한 것이다."))
-
-    def test_notes_never_change_the_exit_code(self):
-        text = "- **속도**: 빠르다\n- **안정성**: 높다\n- **비용**: 낮다\n"
-        self.assertEqual(self.levels(text), {"굵은 머리말 목록": "참고"})
-        with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False, encoding="utf-8") as f:
-            f.write(text)
-        self.addCleanup(os.unlink, f.name)
-        out = io.StringIO()
-        with redirect_stdout(out):
-            self.assertEqual(cw.main(["--strict", f.name]), 0)
-        self.assertIn("참고 1건", out.getvalue())
-
-    def test_prose_mode_skips_structure_rules(self):
-        text = "그는 웃고 있었다. 나도 웃고 있었다. 모두 웃고 있었다."
-        self.assertEqual(cw.check(text, RULES, prose=True), [])
+    def test_python_cli_matches_native_and_preserves_exit_code(self):
+        import subprocess
+        binary = os.environ.get("CHECK_WRITING_BIN")
+        rules = str(SKILL / "references" / "banned-expressions.md")
+        native = [binary, "--rules", rules] if binary else ["bash", str(SKILL / "scripts" / "check-writing")]
+        text = "배포를 완료함."
+        result = subprocess.run([sys.executable, str(SKILL / "scripts" / "check_writing.py"), "-"],
+                                input=text, text=True, capture_output=True)
+        direct = subprocess.run([*native, "-"], input=text, text=True, capture_output=True)
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (direct.returncode, direct.stdout, direct.stderr))
 
 
 class MorphOption(unittest.TestCase):
@@ -321,15 +79,6 @@ class MorphOption(unittest.TestCase):
         self.assertEqual(code, 0, "참고는 --strict 에서도 종료 코드를 바꾸지 않는다")
         self.assertIn("[의존명사(형태소)] '3회'", out)
         self.assertIn("형태소 참고 1건", out)
-
-
-class SelfCheck(unittest.TestCase):
-    """스킬 자신의 문서가 자기 규칙을 지킨다."""
-
-    def test_skill_docs_pass(self):
-        for p in (SKILL / "SKILL.md", SKILL / "references" / "banned-expressions.md"):
-            with self.subTest(path=p.name):
-                self.assertEqual(errors(p.read_text(encoding="utf-8")), [])
 
 
 class UpstageGuards(unittest.TestCase):
@@ -476,80 +225,6 @@ class UpstageSummary(unittest.TestCase):
         parts = self.sm.chunks(text, limit=70)
         self.assertTrue(all(len(p) <= 70 for p in parts), [len(p) for p in parts])
         self.assertEqual("".join(parts).replace("\n", ""), text.replace("\n", ""))
-
-
-class Expansion(unittest.TestCase):
-    """#137 — 참고 문헌 확장 규칙, 경고·횟수 옵션, 표기 프로필."""
-
-    CASES = json.loads((SKILL / "tests" / "fixtures" / "expansion-cases.json").read_text(encoding="utf-8"))
-
-    @staticmethod
-    def by_banned(text, banned, **kw):
-        return [f for f in cw.check(text, RULES, **kw) if f.hint.startswith(banned + " → ")]
-
-    def section(self, name):
-        """name 절의 규칙마다 잡을 예문과 오탐 예문이 있고, 그대로 판정되는지 본다."""
-        banned = {r.banned for r in RULES if r.section == name}
-        cases = [c for c in self.CASES if c["banned"] in banned]
-        self.assertTrue(banned, f"금지 표현 표에 {name} 절이 없다")
-        self.assertEqual({c["banned"] for c in cases}, banned, "규칙마다 예문이 있어야 한다")
-        for case in cases:
-            self.assertTrue(case["flagged"] and case["passed"], case["banned"])
-            for text in case["flagged"]:
-                with self.subTest(banned=case["banned"], flagged=text):
-                    self.assertEqual([(f.match, f.level) for f in self.by_banned(text, case["banned"])],
-                                     [(case["want"], case["level"])])
-                    self.assertEqual(self.by_banned(text, case["banned"], prose=True), [], "산문 모드는 보지 않는다")
-            for text in case["passed"]:
-                with self.subTest(banned=case["banned"], passed=text):
-                    self.assertEqual(self.by_banned(text, case["banned"]), [])
-
-    def test_redundant_pairs_catch_and_spare(self):
-        self.section("겹말")
-
-    def test_stacked_particles_catch_and_spare(self):
-        self.section("조사 겹침·일본어 투 보강")
-
-    def test_stretched_predicates_catch_and_spare(self):
-        self.section("늘어지는 서술어")
-
-    def test_filler_words_catch_and_spare(self):
-        self.section("군더더기 낱말")
-
-    def test_overuse_counts_catch_and_spare(self):
-        self.section("남용 (한 문장 안의 횟수)")
-
-    def test_every_case_belongs_to_an_expansion_rule(self):
-        banned = {r.banned for r in RULES}
-        self.assertEqual([c["banned"] for c in self.CASES if c["banned"] not in banned], [])
-
-    def test_count_rule_fires_once_per_sentence_as_warning(self):
-        rule = next(r for r in RULES if r.banned == "한 문장에 ~의 3개 이상")
-        self.assertEqual((rule.level, rule.min_count), ("경고", 3))
-        found = cw.check("서버의 설정의 기본값의 출처의 기록을 찾는다. 서버의 설정을 찾는다.", RULES)
-        self.assertEqual([(f.match, f.level) for f in found], [("4회", "경고")])
-        with tempfile.NamedTemporaryFile("w", suffix=".md", encoding="utf-8") as f:
-            f.write("여러 파일들을 지웠다.\n")
-            f.flush()
-            with redirect_stdout(io.StringIO()):
-                self.assertEqual(cw.main([f.name]), 0, "경고만 있으면 종료 코드는 0 이다")
-                self.assertEqual(cw.main(["--strict", f.name]), 1)
-
-    def test_default_profile_is_doksam(self):
-        text = "배포 시각은 2026-11-17T09:00:00+09:00 이다."
-        default = cw.check(text, RULES)
-        self.assertEqual([f.kind for f in default], ["시각 표기"])
-        self.assertEqual(cw.check(text, RULES, profile="doksam"), default)
-
-    def test_profile_switches_checks_and_adds_rules(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "acme.md"
-            path.write_text("## 표기 검사\n| 검사 | 수준 | 안내 |\n|---|---|---|\n| 시각 표기 | 끔 | - |\n\n"
-                            "## acme 표현\n| 금지 | 대체 | 검사 |\n|---|---|---|\n| 금일 | 오늘 | `금일` |\n", encoding="utf-8")
-            found = cw.check("금일 2026-11-17T09:00:00+09:00 에 배포한다.", RULES, profile=str(path))
-            self.assertEqual([(f.kind, f.match) for f in found], [("acme 표현", "금일")])
-            with self.assertRaises(RuntimeError):
-                cw.check("본문이다.", RULES, profile=str(Path(tmp) / "missing.md"))
 
 
 class CustomEndpoint(unittest.TestCase):
