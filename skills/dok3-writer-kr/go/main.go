@@ -35,7 +35,9 @@ Usage: check-writing [--chat] [--prose] [--strict] [--max-len N] [--rules FILE] 
 
 하위 명령 (check-writing [--rules FILE] <명령> --help 로 자세히 본다)
   proofread     LLM 1차 교정과 검사
-  summarize     LLM 요약과 원문 대조`
+  summarize     LLM 요약과 원문 대조
+  flow          흐름 지도 검증과 flow.md 생성
+  score         글쓰기 과제 채점`
 
 // subcommand 는 검사 말고 다른 일을 하는 하위 명령이다. rules 는 금지 표현 표의 경로다.
 type subcommand func(args []string, rules string, stdin io.Reader, stdout, stderr io.Writer) int
@@ -43,6 +45,8 @@ type subcommand func(args []string, rules string, stdin io.Reader, stdout, stder
 var subcommands = map[string]subcommand{
 	"proofread": runProofread,
 	"summarize": runSummarize,
+	"flow":      runFlow,
+	"score":     runScore,
 }
 
 // splitSubcommand 는 앞에 온 --rules 를 떼고 하위 명령을 찾는다. bash 래퍼가 --rules 를 맨 앞에 붙인다.
@@ -74,7 +78,6 @@ type options struct {
 	strict  bool
 	maxLen  int
 	json    bool
-	bridge  bool
 	source  string
 	lines   int
 	profile string
@@ -82,19 +85,6 @@ type options struct {
 
 func (o *options) mode() CheckMode {
 	return CheckMode{Chat: o.chat, Prose: o.prose, MaxLen: o.maxLen}
-}
-
-type request struct {
-	Action    string      `json:"action"`
-	Text      string      `json:"text"`
-	Chat      bool        `json:"chat"`
-	Prose     bool        `json:"prose"`
-	MaxLen    *int        `json:"max_len"`
-	Rules     *[]RuleSpec `json:"rules"`
-	RulesPath *string     `json:"rules_path"`
-	Source    *string     `json:"source"`
-	Lines     int         `json:"lines"`
-	Profile   string      `json:"profile"`
 }
 
 var errHelp = errors.New("help")
@@ -173,8 +163,6 @@ func parseArgs(args []string, stdout io.Writer) (*options, error) {
 			opts.strict = true
 		case arg == "--json":
 			opts.json = true
-		case arg == "--bridge":
-			opts.bridge = true
 		case arg == "--rules":
 			value, err := next(&i, "--rules")
 			if err != nil {
@@ -220,7 +208,7 @@ func parseArgs(args []string, stdout io.Writer) (*options, error) {
 			opts.paths = append(opts.paths, arg)
 		}
 	}
-	if len(opts.paths) == 0 && !opts.bridge {
+	if len(opts.paths) == 0 {
 		return nil, errors.New("검사할 파일을 지정한다. 표준 입력은 - 를 쓴다")
 	}
 	if opts.source == "-" && slices.Contains(opts.paths, "-") {
@@ -252,79 +240,7 @@ func decode(name string, data []byte) (string, error) {
 	return strings.TrimPrefix(string(data), "\uFEFF"), nil
 }
 
-func bridge(opts *options, stdin io.Reader) (any, error) {
-	data, err := io.ReadAll(stdin)
-	if err != nil {
-		return nil, fmt.Errorf("표준 입력: %w", err)
-	}
-	var req request
-	if err := json.Unmarshal(data, &req); err != nil {
-		return nil, fmt.Errorf("잘못된 JSON 요청: %w", err)
-	}
-	switch req.Action {
-	case "prose":
-		return nonNil(proseLines(req.Text)), nil
-	case "sentences":
-		return sentences(req.Text), nil
-	case "split_row":
-		return splitRow(req.Text), nil
-	case "rules", "check":
-		var specs []RuleSpec
-		path := opts.rules
-		if req.RulesPath != nil {
-			path = *req.RulesPath
-		}
-		if req.Rules != nil {
-			specs = *req.Rules
-		} else if specs, err = loadRules(path); err != nil {
-			return nil, err
-		}
-		// 프로필의 금지 표현은 check 가 잇는다. rules 요청은 금지 표현 표만 돌려줘 호출부가 되돌려 보내도 겹치지 않는다.
-		profile, err := loadProfile(req.Profile, path)
-		if err != nil {
-			return nil, err
-		}
-		engine, err := newProfileEngine(specs, profile)
-		if err != nil {
-			return nil, err
-		}
-		if req.Action == "rules" {
-			return nonNil(specs), nil
-		}
-		maxLen := 60
-		if req.MaxLen != nil {
-			maxLen = *req.MaxLen
-		}
-		var source *sourceFacts
-		if req.Source != nil {
-			source = newSourceFacts(*req.Source)
-		}
-		mode := CheckMode{Chat: req.Chat, Prose: req.Prose, MaxLen: maxLen}
-		return withSummaryChecks(engine.check(req.Text, mode), req.Text, source, req.Lines), nil
-	}
-	return nil, fmt.Errorf("알 수 없는 요청: %s", req.Action)
-}
-
-func nonNil[T any](items []T) []T {
-	if items == nil {
-		return []T{}
-	}
-	return items
-}
-
 func report(opts *options, stdin io.Reader, stdout io.Writer) (int, error) {
-	if opts.bridge {
-		result, err := bridge(opts, stdin)
-		if err != nil {
-			return 0, err
-		}
-		data, err := marshal(result)
-		if err != nil {
-			return 0, err
-		}
-		fmt.Fprintln(stdout, string(data))
-		return 0, nil
-	}
 	specs, err := loadRules(opts.rules)
 	if err != nil {
 		return 0, err

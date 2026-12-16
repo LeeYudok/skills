@@ -1,7 +1,7 @@
 # dok3-writer-kr 흐름 지도 (#143). 이 파일이 원본이고 flow.md 는 여기서 만든다.
 #
-#   python3 <스킬경로>/scripts/flow_map.py --check   # 빠진 단계·옵션·파일이 없는지 검증
-#   python3 <스킬경로>/scripts/flow_map.py --write   # flow.md 다시 만들기
+#   bash <스킬경로>/scripts/check-writing flow --check   # 빠진 단계·옵션·파일이 없는지 검증
+#   bash <스킬경로>/scripts/check-writing flow --write   # flow.md 다시 만들기
 #
 # 표준 라이브러리로 읽으려고 YAML 의 일부만 쓴다. 값은 모두 문자열이다.
 #   - 맵, 목록, 한 줄 목록([a, b]), 큰따옴표 문자열만 쓴다.
@@ -100,7 +100,7 @@ nodes:
       - 릴리스에 없는 플랫폼은 build-binaries 로 교차 빌드한다.
     doc:
       - 폐쇄망·윈도우 — 빌드한 바이너리 쓰기
-    uses: [check-writing-py, build-binaries]
+    uses: [check-writing, build-binaries]
     next:
       - to: tool-ready
 
@@ -278,11 +278,10 @@ nodes:
     do:
       - 문체 단계에서 고른 모드(기본, --chat, --prose)와 --profile 을 준다.
       - 코드 블록·인라인 코드·표·인용·URL 은 검사기가 보지 않는다.
-      - 준말(건·게·걸)까지 의존명사로 세려면 Python 호환 계층 check_writing.py 에 --morph 를 준다. kiwipiepy 가 없으면 건너뛴다.
     doc:
       - 검사 도구
       - 검사기 — Go `scripts/check-writing`
-    uses: [check-writing, scripts/check_writing.py]
+    uses: [check-writing]
     next:
       - to: fix
         when: 종료 코드 1 (오류가 있다)
@@ -578,10 +577,10 @@ nodes:
     do:
       - SKILL.md 를 고친다. claims.json 의 rule 문장은 문서에 그대로 있어야 한다.
       - 절을 더하면 이 지도의 단계 doc 에 연결한다.
-      - 흐름을 바꾸면 flow.yaml 을 고치고 flow_map 의 --write 로 flow.md 를 다시 만든다.
+      - 흐름을 바꾸면 flow.yaml 을 고치고 check-writing flow --write 로 flow.md 를 다시 만든다.
       - 실측으로 확인한 함정은 Learned warnings 에 날짜와 함께 적는다.
     doc:
-      - 흐름 지도 검증 — `scripts/flow_map.py`
+      - 흐름 지도 검증 — `check-writing flow`
     uses: [SKILL.md, tests/claims.json, references/flow.yaml, references/flow.md, flow-map]
     next:
       - to: m-test
@@ -602,12 +601,12 @@ nodes:
     stage: 스킬 관리
     kind: gate
     do:
-      - go 폴더의 go test 와 tests 폴더의 unittest 를 모두 돌린다. 저장소의 스킬 테스트 러너가 둘 다 돌린다.
-      - flow_map 의 --check 로 지도에 빠진 것이 없는지 본다.
+      - go 폴더의 go test 를 돌린다. 저장소의 스킬 테스트 러너도 같은 테스트를 돌린다.
+      - check-writing flow --check 로 지도에 빠진 것이 없는지 본다.
       - SKILL.md 와 금지 표현 파일이 검사기를 통과하는지 본다.
       - description 을 고쳤으면 triggers.json 의 발동 질문도 맞춘다. 형식은 저장소의 test_skill_triggers 가 본다.
     pass: 테스트와 지도 검증이 모두 통과한다
-    uses: [flow-map, go/, tests/test_check_writing.py, tests/test_writing_tasks.py, tests/test_flow_map.py, tests/triggers.json]
+    uses: [flow-map, go/, tests/triggers.json]
     next:
       - to: m-eval-gate
 
@@ -703,7 +702,7 @@ nodes:
       - 같은 뜻의 다른 표현은 tasks.json 의 any 에 더한다.
       - 과제를 더할 때는 원자료를 materials 에 쓰고 tasks.json 에 항목을 더한다.
       - 꼭 들어갈 값은 원자료에 그대로 있어야 한다.
-    uses: [tests/writing-tasks/, tests/test_writing_tasks.py]
+    uses: [tests/writing-tasks/, go/]
     next:
       - to: e-score
 
@@ -732,7 +731,6 @@ tools:
       --source: 요약을 대조할 원문
       --lines: 요약 줄 수 상한
       --json: 결과를 JSON 으로 낸다
-      --bridge: 호환 계층이 쓰는 JSON 요청 모드
       --help: 사용법
       -h: --help 와 같다
       --version: 버전
@@ -746,18 +744,6 @@ tools:
       "0": 오류 없음
       "1": 글 검사 위반. --strict 면 경고도 센다
       "2": 실행 불가. Go 없음, 규칙 파일 없음, UTF-8 아님, 잘못된 옵션
-
-  check-writing-py:
-    title: 검사기의 Python 호환 계층
-    path: scripts/check_writing.py
-    run: python3 <스킬경로>/scripts/check_writing.py [검사기 옵션] 글.md
-    options_from: check-writing
-    env:
-      CHECK_WRITING_BIN: 지정하면 bash 래퍼 대신 이 바이너리를 부른다
-    exit:
-      "0": 오류 없음
-      "1": 글 검사 위반
-      "2": 실행 불가
 
   proofread:
     title: LLM 1차 교정
@@ -803,8 +789,9 @@ tools:
 
   score-writing-tasks:
     title: 쓰기 과제 채점기
-    path: scripts/score_writing_tasks.py
-    run: python3 <스킬경로>/scripts/score_writing_tasks.py baseline --compare skill
+    path: scripts/check-writing
+    source: [go/score.go]
+    run: bash <스킬경로>/scripts/check-writing score baseline --compare skill
     options:
       --list: 과제 목록
       --prompt: 글 쓰는 쪽에 줄 지시문과 원자료
@@ -816,6 +803,8 @@ tools:
       --seed: --blind 의 섞는 순서
       --json: 채점 결과를 JSON 으로 낸다
       --profile: 표기 프로필
+      --help: 사용법
+      -h: --help 와 같다
     exit:
       "0": 채점이나 출력을 마쳤다
       "2": 폴더나 과제가 없다, 옵션이 모자란다
@@ -830,11 +819,14 @@ tools:
 
   flow-map:
     title: 흐름 지도 검증기
-    path: scripts/flow_map.py
-    run: python3 <스킬경로>/scripts/flow_map.py --check
+    path: scripts/check-writing
+    source: [go/flow.go, go/yaml.go]
+    run: bash <스킬경로>/scripts/check-writing flow --check
     options:
       --check: 지도에 빠진 것이 없고 flow.md 가 지도와 같은지 본다
       --write: flow.yaml 에서 flow.md 를 다시 만든다
+      --help: 사용법
+      -h: --help 와 같다
     exit:
       "0": 통과했거나 다시 만들었다
       "1": 지도에 빠진 것이 있거나 flow.md 가 지도와 다르다
@@ -875,15 +867,9 @@ files:
   references/profiles/doksam.md: 기본 표기 프로필
   references/profiles/README.md: 표기 프로필 작성법
   scripts/check-writing: 검사기 bash 래퍼
-  scripts/check_writing.py: 검사기의 Python 호환 계층
-  scripts/score_writing_tasks.py: 쓰기 과제 채점기
   scripts/build-binaries.sh: 반입용 바이너리 교차 빌드
-  scripts/flow_map.py: 지도 검증과 flow.md 생성
-  go/: 검사기 Go 엔진, LLM 교정·요약 하위 명령과 그 테스트
+  go/: 검사기 Go 엔진과 하위 명령(교정·요약·흐름 지도·채점), 그 테스트
   tests/claims.json: 문서의 단언과 그 단언을 확인하는 테스트의 짝
   tests/triggers.json: 스킬 발동 평가 질문. 발동해야 하는 질문과 발동하면 안 되는 질문
   tests/fixtures/: 검사기 테스트 자료. 기존 결과 64개 사례, 규칙별 예문, 프로필 예
   tests/writing-tasks/: 품질 평가 과제 12개와 원자료
-  tests/test_check_writing.py: Python 호환 계층 테스트. 검사기와 교정·요약은 go 폴더의 테스트가 본다
-  tests/test_writing_tasks.py: 쓰기 과제와 채점기 테스트
-  tests/test_flow_map.py: 지도 검증기 테스트

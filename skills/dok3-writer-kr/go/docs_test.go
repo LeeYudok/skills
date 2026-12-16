@@ -229,13 +229,9 @@ func TestClaimsAreDocumentedAndHaveTests(t *testing.T) {
 	}
 }
 
-// testExists 는 Go 파일이면 그 이름의 Test 함수가, Python 파일이면 그 이름의 메서드가 있는지 본다.
+// testExists 는 Go 테스트 파일에 그 이름의 Test 함수가 있는지 본다.
 func testExists(t *testing.T, path, name string) bool {
 	t.Helper()
-	if strings.HasSuffix(path, ".py") {
-		data, err := os.ReadFile(path)
-		return err == nil && regexp.MustCompile(`(?m)^\s*def `+regexp.QuoteMeta(name)+`\(`).Match(data)
-	}
 	if !strings.HasSuffix(path, "_test.go") || !strings.HasPrefix(name, "Test") {
 		return false
 	}

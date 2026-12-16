@@ -17,8 +17,8 @@
 1. 과제마다 지시문을 뽑는다. 지시문에는 원자료와 독자만 있고 채점 기준은 없다.
 
    ```bash
-   python3 <스킬경로>/scripts/score_writing_tasks.py --list
-   python3 <스킬경로>/scripts/score_writing_tasks.py --prompt issue-01
+   bash <스킬경로>/scripts/check-writing score --list
+   bash <스킬경로>/scripts/check-writing score --prompt issue-01
    ```
 
 2. 같은 지시문으로 글을 두 번 쓰게 한다. 한 번은 스킬 없이, 한 번은 스킬을 켜고 쓴다.
@@ -26,13 +26,13 @@
 3. 기계 채점을 한다.
 
    ```bash
-   python3 <스킬경로>/scripts/score_writing_tasks.py baseline --compare skill
+   bash <스킬경로>/scripts/check-writing score baseline --compare skill
    ```
 
 4. 가린 비교지를 만들어 사람이 고른다. 열쇠 파일은 다 고른 뒤에 연다.
 
    ```bash
-   python3 <스킬경로>/scripts/score_writing_tasks.py --blind baseline skill -o 비교지.md --key 열쇠.json
+   bash <스킬경로>/scripts/check-writing score --blind baseline skill -o 비교지.md --key 열쇠.json
    ```
 
 ## 공정하게 비교하려면
@@ -69,4 +69,4 @@
 1. `materials/<id>.md` 에 원자료를 쓴다. 메모·로그·대화처럼 다듬지 않은 글로 쓴다. 날짜는 `2026-11-20` 이나 `11월 20일` 꼴로 적는다.
 2. `tasks.json` 의 `tasks` 에 항목을 더한다. `lead`·`must_have`·`must_not` 을 모두 채운다.
 3. `must_have` 의 값은 원자료에 그대로 있어야 한다. 단서처럼 표현이 달라지는 항목만 `"free": true` 를 붙인다.
-4. `python3 -m unittest tests/test_writing_tasks.py` 로 형식을 확인한다.
+4. 스킬의 `go` 폴더에서 `go test ./...` 로 형식을 확인한다. 과제 형식은 `score_test.go` 가 본다.
