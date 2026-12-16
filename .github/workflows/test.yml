@@ -17,7 +17,7 @@ jobs:
         with:
           persist-credentials: false
       - name: shellcheck
-        run: shellcheck -S warning scripts/install-skills.sh scripts/run-skill-tests.sh tests/test_install_skills.sh
+        run: shellcheck -S warning scripts/install-skills.sh scripts/run-skill-tests.sh tests/test_install_skills.sh scripts/run-trigger-eval.sh tests/test_trigger_eval.sh
 
       - uses: actions/setup-go@v5
         with:
@@ -44,6 +44,9 @@ jobs:
         run: python3 -m unittest discover -s tests -p test_skills_manifest.py
       - name: installer tests
         run: bash tests/test_install_skills.sh
+      # 발동 평가 실행기의 집계만 본다. 모델은 부르지 않는다(스텁) (#335)
+      - name: trigger eval runner tests
+        run: bash tests/test_trigger_eval.sh
       - name: AGENTS.yaml
         run: |
           python3 -m pip install --quiet pyyaml
