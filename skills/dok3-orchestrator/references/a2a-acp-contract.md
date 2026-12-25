@@ -16,28 +16,7 @@
 
 MCP 도구 `a2a_coordinator_lease`, CLI `dok3orchestrator coord` 로 조회·선점·갱신·이양한다.
 
-- `status`: 리스와 `vacant`·`active`·`expired`·`handed_off` 중 하나를 돌려준다. 리스가 없으면
-  `coordinator: null`, `status: "vacant"` 다.
-- `claim`: `expected_term` 이 현재 term 과 같을 때만 `term + 1` 로 선점한다. 활성 리스를 만료
-  전에 가져오려면 `force` 와 `reason` 이 함께 필요하다.
-- `renew`: 현재 지휘자만 `ttl_seconds`(CLI `-ttl`, 기본 60분)만큼 연장한다.
-- `dok3-handoff`: 현재 지휘자가 `to_agent` 에게 넘긴다. `to_agent` 를 비우면 누구나 claim 하는 개방
-  이양이 된다.
-- 변경에는 식별된 `agent_id` 가 필요하다. `agent_id` 가 없거나 `user` 면 claim·renew·handoff 를
-  거부한다. 실패 사유는 term 불일치, 활성 리스, 만료된 리스 갱신·이양, 개방 이양 재이양,
-  지휘자 아님, 사유 없는 force, 잘못된 ID, 익명 변경자다.
-
-CLI 예:
-
-```sh
-dok3orchestrator coord status
-dok3orchestrator coord claim -agent codex -expected-term 6
-dok3orchestrator coord renew -agent codex -ttl 60m
-dok3orchestrator coord handoff -agent codex -to codex-glm
-```
-
-**지휘자가 멈추거나 리스가 만료되면 남은 에이전트가 이슈에 예고를 남기고 `term + 1` 로
-이어받는다.** 복귀한 전임 지휘자는 최신 `term` 을 인정하고 일반 작업자·리뷰어로 합류한다.
+리스 조작과 승계 순서는 [SKILL.md §1](../SKILL.md#1-지휘권-리스-coordinator-lease)을 따른다. 상태는 `dok3orchestrator coord status`로 조회한다. 활성 지휘권 이양에는 현 지휘자의 인계 또는 운영자의 지정이 필요하다.
 
 ## 2. 에이전트 풀과 발신자
 
@@ -170,8 +149,7 @@ ID를 넘긴다. 전용 CLI에서 `A2A_CODEX_COMMAND=codex-deepseek ask-codex ..
 
 - **실패 재배정은 같은 작업에서 최대 3회까지다.** 같은 실패가 반복되면 규칙을 무력화하지 말고
   원인과 필요한 결정을 사용자에게 보고하고 멈춘다.
-- 담당이 멈추면 이슈에 핸드오프(`owner:*` 를 떼고 `handoff` 라벨)를 남기고, 이어받는 에이전트는
-  원담당의 브랜치·워크트리 위에서 계속한다 — 새 브랜치·새 PR 을 따로 만들지 않는다.
+담당 이슈의 인계 예고, 담당·커밋·PR 재확인과 원래 브랜치에서의 재개는 [SKILL.md §6](../SKILL.md#6-실패-재배정-failure-reassignment)을 따른다.
 
 ## 7. 저장소 파일과 환경변수
 
