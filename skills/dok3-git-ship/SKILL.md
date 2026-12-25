@@ -1,6 +1,6 @@
 ---
 name: dok3-git-ship
-description: 'GitLab 레포에 에이전트(Claude Code·Codex·Antigravity)가 작업을 올리는 절차 — 이슈 등록, batch/<agent>-<날짜>-<8자리 hex> 브랜치, "[<model>] <type>: <desc> (#N)" 커밋, Closes MR, merge commit(squash 금지), CI 추적, commit-msg hook 설치, 공개 GitHub 저장소 유출 검사(public-leak-guard). "커밋", "푸시", "MR", "머지", "올려", "이슈 등록", "ship" 등 git/GitLab 에 뭔가 남길 때마다 사용.'
+description: 'GitLab 저장소의 이슈 등록·연결과 코드 반영 절차. 마일스톤, 엄브렐러 이슈, 여러 작업 이슈를 함께 등록하고 결과를 검증한다. "마일스톤 만들어", "엄브렐러 이슈", "작업을 이슈로 쪼개", "이슈 등록", "커밋", "푸시", "MR", "머지", "ship" 요청에 사용한다. 배치 브랜치, 모델 태그와 이슈 번호가 붙은 커밋, Closes MR, merge commit, CI 추적, 공개 GitHub 유출 검사를 다룬다.'
 metadata:
   internal: true
 ---
@@ -31,6 +31,8 @@ $GL api user | grep '"username"'            # claude-ai 인지 확인
 `glab-as.sh` 는 Python 3.11 미만(tomllib 없음)에서도 요청한 계정 섹션의 토큰만 읽는다. 호출한 셸의 PATH 에 따라 시스템 Python 3.9 가 잡혀도 동작한다.
 
 ## 1. 시작 전 점검
+
+이슈 등록만 요청받으면 §2의 대상 프로젝트와 인증 계정 확인부터 시작한다.
 
 ```bash
 git status -sb; git branch --show-current
@@ -72,8 +74,49 @@ $SK/install-leak-guard.sh --all ~/workspace/github.com              # GitHub 클
 
 작업 단위마다 이슈. 본문은 파일로 쓰고 "누가 판정하나"를 넣는다.
 
+`origin`과 원격 API의 프로젝트 경로가 일치하는지 확인한다. 호스트를 지정해 인증 계정도 확인한다. 사내 GitLab의 에이전트 계정 토큰은 해당 호스트에서만 쓴다. 호스트가 다르면 그 호스트에서 허용된 계정을 사용한다. 권한 오류가 나면 계정 정책과 대상 프로젝트를 다시 확인한다.
+
 ```bash
 $GL issue create -R $REPO --title "..." --description "$(cat body.md)" --yes
+```
+
+### 2.1 마일스톤·엄브렐러·작업 이슈
+
+마일스톤과 엄브렐러를 요청받으면 GitLab에 실제로 등록하고 연결을 검증한다. 이 작업만 요청받았으면 이 절에서 마친다.
+
+1. **찾는다.** 대상 프로젝트에서 열린·닫힌 마일스톤과 관련 이슈를 끝 페이지까지 조회한다. 같은 목표의 활성 마일스톤과 같은 작업의 열린 이슈를 재사용한다. 완료된 선행 작업은 이슈 번호를 근거로 연결한다. 재현 조건이나 판정 기준이 새로 생겼으면 그 차이를 적고 후속 이슈를 만든다. 닫힌 마일스톤을 재개하거나 기존 이슈를 다른 마일스톤으로 옮길 때는 요청 범위를 확인한다.
+2. **나눈다.** 한 이슈에 독립적으로 검증할 수 있는 변경을 묶는다. 재현 조건이나 현재 코드 경로, 할 일, 판정 기준과 판정자를 적는다. 로컬에서 고쳐 검증한 상태와 원격에 머지한 상태를 구분한다. 이슈 간 선후관계가 있으면 명시한다. 마감일과 담당자는 정해졌을 때 넣는다.
+3. **등록한다.** 마일스톤을 먼저 만들거나 식별한다. 엄브렐러 이슈를 그 마일스톤에 등록하고 목표·종료 기준을 적는다. 각 작업 이슈를 같은 마일스톤에 등록하고 본문에 `상위 이슈 #N`을 적는다. 엄브렐러에 `- [ ] #N 제목` 체크리스트를 넣고 GitLab 관련 이슈 링크도 만든다. 기존 엄브렐러에 항목을 추가할 때는 기존 본문과 체크 상태를 보존한다.
+4. **재개한다.** 마일스톤 ID, 엄브렐러 번호, 생성한 이슈 번호를 응답에서 확인한다. 요청 중 오류나 타임아웃이 나면 같은 제목의 이슈와 링크를 먼저 다시 조회한다. 이미 생긴 항목은 이어 쓰고, 빠진 항목만 등록한다.
+5. **검증한다.** 마일스톤 이슈 목록, 엄브렐러 체크리스트, 관련 이슈 링크를 다시 조회한다. 이번 등록 범위의 작업 이슈가 세 곳에 모두 있는지 번호로 대조한다. 엄브렐러 자체의 마일스톤 배정도 확인한다. 사용자에게 마일스톤·엄브렐러 링크, 작업 수와 우선순위, 미완료 항목이 있으면 그 상태를 알린다.
+
+#### GitLab API 예시
+
+아래 `PROJECT_ID`는 프로젝트 API가 반환한 `id`다. `MILESTONE_ID`는 마일스톤 API의 `id`다. 마일스톤 주소에 표시되는 `iid`와 구분한다. `PARENT_IID`와 `TASK_IID`는 프로젝트 안에서 보이는 이슈 번호다.
+
+```bash
+gitlab_api() { glab api --hostname "$GITLAB_HOST" "$@"; }
+# 에이전트 계정이 필수인 호스트에서는 위 함수 안에서 glab-as.sh를 사용한다.
+gitlab_api user
+gitlab_api "projects/$PROJECT_ID"
+gitlab_api --paginate "projects/$PROJECT_ID/milestones?per_page=100"
+gitlab_api --paginate "projects/$PROJECT_ID/issues?scope=all&per_page=100"
+# milestone.json의 키는 title, description이다.
+gitlab_api --method POST --header 'Content-Type: application/json' \
+  "projects/$PROJECT_ID/milestones" --input milestone.json
+# parent.json과 task.json에 title, description, 숫자 milestone_id를 넣는다.
+gitlab_api --method POST --header 'Content-Type: application/json' \
+  "projects/$PROJECT_ID/issues" --input parent.json
+gitlab_api --method POST --header 'Content-Type: application/json' \
+  "projects/$PROJECT_ID/issues" --input task.json
+# parent-update.json에 실제 작업 이슈 번호를 포함한 전체 description을 넣는다.
+gitlab_api --method PUT --header 'Content-Type: application/json' \
+  "projects/$PROJECT_ID/issues/$PARENT_IID" --input parent-update.json
+gitlab_api --method POST "projects/$PROJECT_ID/issues/$PARENT_IID/links" \
+  -F "target_project_id=$PROJECT_ID" -F "target_issue_iid=$TASK_IID" -f link_type=relates_to
+gitlab_api --paginate "projects/$PROJECT_ID/milestones/$MILESTONE_ID/issues?per_page=100"
+gitlab_api "projects/$PROJECT_ID/issues/$PARENT_IID"
+gitlab_api --paginate "projects/$PROJECT_ID/issues/$PARENT_IID/links?per_page=100"
 ```
 
 ## 3. 배치 브랜치 · 커밋 · push
