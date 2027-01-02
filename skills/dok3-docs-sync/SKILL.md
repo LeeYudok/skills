@@ -52,10 +52,10 @@ git diff --name-status -M <기준> HEAD | head    # 무엇이 지워지고 옮�
 (`ews-v3/web/src` 를 가리키는 `web/src`)를 지운 경로로 오인한다.
 
 ```bash
-S=<이 스킬>/scripts/find_stale_refs.py
-python3 $S --removed-since <기준>            # 지워지거나 옮겨진 경로를 가리키는 줄
-python3 $S                                  # 전체 존재 검사(첫 조각이 레포에 있는 경로만)
-python3 $S --exclude 'model-source/*' --json  # 보존본 제외, 기계 처리용
+S=<이 스킬>/scripts/find-stale-refs.ts
+bun $S --removed-since <기준>            # 지워지거나 옮겨진 경로를 가리키는 줄
+bun $S                                  # 전체 존재 검사(첫 조각이 레포에 있는 경로만)
+bun $S --exclude 'model-source/*' --json  # 보존본 제외, 기계 처리용
 ```
 
 - 추적 중인 문서(`*.md`·`*.yaml`·`*.toml`·`AGENTS*`·`CLAUDE*` 등)만 본다. 코드의 경로
@@ -107,7 +107,7 @@ x-doc-sync:
 `*`·`**`(둘 다 `/` 를 넘는다)·`{a,b}` 를 쓴다. 섹션이 없으면 기본값(CHANGELOG·`archive/`
 는 이력, 잠금 파일·`node_modules` 등은 제외)으로 돈다. 레포에 이 섹션을 처음 넣을 때는
 `AGENTS.md` 에 「문서 현행화는 `dok3-docs-sync` 를 쓴다」 한 줄도 같이 둔다.
-PyYAML 이 없어도 위 모양(블록 목록·흐름 목록)은 읽는다. 깨진 `AGENTS.yaml` 은 경고만 내고 기본값으로 돈다.
+외부 YAML 라이브러리 없이도 위 모양(블록 목록·흐름 목록)은 읽는다. 깨진 `AGENTS.yaml` 은 경고만 내고 기본값으로 돈다.
 
 ### 3. 분류 — 현행 지시와 시점 기록을 가른다
 
@@ -145,8 +145,8 @@ PyYAML 이 없어도 위 모양(블록 목록·흐름 목록)은 읽는다. 깨�
 ### 5. 검증
 
 ```bash
-python3 $S --removed-since <기준>   # current 0 이거나, 남은 줄마다 둔 이유가 있다
-<레포 검증기들>                      # AGENTS.yaml 검증기, 링크 검사(python3 .claude/scripts/knowledge_graph.py --check) 등
+bun $S --removed-since <기준>   # current 0 이거나, 남은 줄마다 둔 이유가 있다
+<레포 검증기들>                      # AGENTS.yaml 검증기, 링크 검사(bun .claude/scripts/knowledge-graph.ts --check) 등
 <레포 빌드·테스트>                   # 문서와 함께 바뀐 스크립트·설정이 있으면
 ```
 
@@ -171,7 +171,7 @@ python3 $S --removed-since <기준>   # current 0 이거나, 남은 줄마다 �
 
 ## 완료 조건
 
-- `find_stale_refs.py --removed-since <기준>` 의 `current` 가 0 이거나, 남은 줄마다 둔 이유가 보고서에 있다.
+- `find-stale-refs.ts --removed-since <기준>` 의 `current` 가 0 이거나, 남은 줄마다 둔 이유가 보고서에 있다.
 - 고친 서술마다 근거 파일·명령 결과를 확인했다.
 - 시점 기록과 생성물은 직접 고치지 않았다.
 - 고친 문장과 보고서·이슈·MR 본문을 `dok3-writer-kr` 로 정리했다.
