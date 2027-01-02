@@ -7,6 +7,15 @@ from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "commit-msg.sh"
 AI = ("claude-ai", "claude-ai@example.com")
+OWNER = "123+owner@users.noreply.github.com"
+GITHUB_AI = (
+    ("Claude", "noreply@anthropic.com"),
+    ("Codex", "noreply@openai.com"),
+    ("agy", OWNER),
+    ("opencode", OWNER),
+    ("pi", OWNER),
+    ("omp", OWNER),
+)
 HUMAN = ("dok123", "dok123@example.com")
 
 
@@ -70,6 +79,27 @@ class CommitMsgTest(unittest.TestCase):
 
     def test_rejects_tag_with_human_author(self):
         r = run_hook("[Claude Opus 5.5] docs: 계정 설정 누락 (#1)\n", author=HUMAN)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("model tag present", r.stderr)
+
+    def test_github_agent_addresses_are_ai_authors(self):
+        for author in GITHUB_AI:
+            with self.subTest(author=author):
+                r = run_hook("[Claude Opus 5.5] docs: 문서 보강 (#11)\n", author=author)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                r = run_hook("docs: 모델 태그 없음 (#11)\n", author=author)
+                self.assertEqual(r.returncode, 1)
+                self.assertIn("model tag", r.stderr)
+
+    def test_rejects_agent_name_at_github_noreply(self):
+        r = run_hook("[GPT-6 Sol] fix: 오류 수정 (#3)\n", author=("codex-ai", "codex-ai@users.noreply.github.com"))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("unrelated GitHub user", r.stderr)
+
+    def test_human_github_noreply_is_not_ai(self):
+        r = run_hook("사람 커밋\n", author=("dok123", OWNER))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        r = run_hook("[Claude Opus 5.5] docs: 계정 설정 누락 (#1)\n", author=("dok123", OWNER))
         self.assertEqual(r.returncode, 1)
         self.assertIn("model tag present", r.stderr)
 

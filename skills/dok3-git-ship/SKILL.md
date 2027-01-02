@@ -16,10 +16,32 @@ metadata:
 | | Claude Code | Codex | Antigravity |
 |---|---|---|---|
 | `AGENT` | `claude` | `codex` | `agy` |
-| 커밋 `-c` | `user.name=claude-ai user.email=claude-ai@<도메인>` | `codex-ai` / `codex-ai@<도메인>` | `agy-ai` / `agy-ai@<도메인>` |
+| 커밋 `-c` (GitLab) | `user.name=claude-ai user.email=claude-ai@<도메인>` | `codex-ai` / `codex-ai@<도메인>` | `agy-ai` / `agy-ai@<도메인>` |
 | 모델 태그 | 지금 도는 모델 이름, 예 `[Claude Opus 5.5]` | 예 `[GPT-6 Sol]` | 예 `[Gemini 3.8 Flash]` |
 
 모델 태그는 추측하지 말고 자기 시스템 정보에 적힌 실제 모델명을 쓴다.
+
+### GitHub 커밋 작성자
+
+`origin` 이 github.com 이면 위 표의 `-ai` 값 대신 아래 값을 쓴다. GitHub 은 이메일만 보고 계정을 연결하므로 이메일을 한 글자도 바꾸지 않는다. 전용 계정이 분명한 Claude·Codex 만 공식 이메일을 쓰고, 나머지는 저장소 주인의 GitHub noreply 이메일에 도구 이름을 붙인다. GitLab 은 `<agent>-ai` 가 실제 계정이라 위 표를 그대로 쓴다.
+
+| 에이전트 | `user.name` | `user.email` | GitHub 표시 |
+|---|---|---|---|
+| Claude Code | `Claude` | `noreply@anthropic.com` | `claude` |
+| Codex | `Codex` | `noreply@openai.com` | `codex` |
+| Antigravity | `agy` | `1279120+LeeYudok@users.noreply.github.com` | `LeeYudok` |
+| OpenCode | `opencode` | `1279120+LeeYudok@users.noreply.github.com` | `LeeYudok` |
+| Pi | `pi` | `1279120+LeeYudok@users.noreply.github.com` | `LeeYudok` |
+| omp | `omp` | `1279120+LeeYudok@users.noreply.github.com` | `LeeYudok` |
+
+```bash
+git -c user.name='agy' -c user.email='1279120+LeeYudok@users.noreply.github.com' \
+  commit -m "[Gemini 3.8 Flash] docs: ... (#N)"
+```
+
+- `<agent>-ai@users.noreply.github.com` 은 쓰지 않는다. 같은 이름의 GitHub 사용자에게 커밋이 연결된다. commit-msg hook 이 막는다.
+- `user.name` 은 표의 값을 그대로 쓴다. 주인 이메일을 쓰는 넷은 이름으로만 구분되고, commit-msg hook 도 이 이름을 보고 에이전트 커밋으로 검사한다.
+- 에이전트별로 찾을 때는 `git log -i --author='^claude'` 처럼 쓴다. 예전 `claude-ai` 커밋도 함께 나온다.
 
 ```bash
 SK=~/.claude/skills/dok3-git-ship/scripts      # 에이전트별 경로로
@@ -86,6 +108,7 @@ git add <명시 파일만>                               # -A 금지, .env 금�
 if git diff --cached | grep -iE 'glpat-|ghp_|password[[:space:]]*[:=]|secret[[:space:]]*[:=]|token[[:space:]]*[:=]'; then
   echo "시크릿 의심 — 커밋하지 않고 멈춘다(값을 확인하고 스테이징에서 뺀다)"
 else
+  # 작성자는 GitLab 값이다. GitHub 이면 §0 "GitHub 커밋 작성자" 표의 값으로 바꾼다
   git -c user.name=claude-ai -c user.email=claude-ai@<도메인> commit -m "[Claude Opus 5.5] docs: ... (#N)" \
     && git push -u origin HEAD                     # 수시로 push, MR 은 아직
 fi
@@ -122,7 +145,7 @@ jj --no-pager op undo
 - 충돌은 커밋 객체 안에 그대로 저장되므로(`first-class conflict`), 여러 브랜치를 합쳐 보고 충돌 커밋만 따로 정리할 수 있다.
 - **필수 주의 3가지**:
   1. **git hook 미실행**: `jj commit`·`jj split`·`jj git push` 는 `.git/hooks/commit-msg` 와 `pre-push`(`public-leak-guard`·프라이버시 훅 포함)를 자동 실행하지 않는다. 커밋 제목 규칙(`[모델] type: desc (#N)`)을 직접 맞추고, 공개 저장소 유출 검사·시크릿 검사와 `git log` 확인을 푸시 전에 반드시 수행한다.
-  2. **작성자 설정 확인**: `jj` 에 `user.name`/`user.email` 이 비어 있으면 `(no email set)` 으로 커밋된다. `jj config set --user` 또는 `--config user.name=<agent>-ai --config user.email=<agent>-ai@<도메인>` 으로 맞춘다.
+  2. **작성자 설정 확인**: `jj` 에 `user.name`/`user.email` 이 비어 있으면 `(no email set)` 으로 커밋된다. `jj config set --user` 또는 `--config user.name=<agent>-ai --config user.email=<agent>-ai@<도메인>` 으로 맞춘다. GitHub 레포는 §0 "GitHub 커밋 작성자" 표의 값을 쓴다.
   3. **Detached `HEAD`**: colocated 모드에서 `git status` 는 `HEAD (no branch)` 로 보이므로 `$(git branch --show-current)` 대신 북마크 이름(`BR=...`)을 변수로 넘긴다.
 
 ## 4. MR · 머지
@@ -188,6 +211,8 @@ jj --no-pager status && jj --no-pager workspace list
 main 직접 커밋이 허용되는 예외지만 제목 규칙은 지킨다: `[Claude Opus 5.5] chore: sync memory mirror (#N)`.
 
 ## Learned warnings
+
+- (2027-01-03) `codex-ai@users.noreply.github.com` 으로 올린 커밋 12개가 이름만 같은 다른 사람의 GitHub 계정에 연결돼 있었다. GitHub 커밋은 §0 표의 이메일만 쓴다.
 
 - (2026-12-05) 공개 GitHub 저장소의 이슈·PR 본문과 커밋에 사내 프로젝트명·내부망 IP·로컬 경로가 그대로 올라갔다. 본문 수정, 히스토리 재작성, force push 까지 해야 했다. 공개 저장소로 나가는 쓰기는 public-leak-guard 를 거친다 (#312).
 
