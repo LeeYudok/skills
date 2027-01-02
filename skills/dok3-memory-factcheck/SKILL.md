@@ -46,7 +46,7 @@ description: 에이전트 영속 메모리를 실제 근거(코드·DB·이슈 �
 인벤토리 단계에서 아래 스크립트를 한 번 돌리면 구조 문제와 단언 후보가 나온다.
 
 ```bash
-python3 <스킬경로>/scripts/memory_audit.py <메모리디렉터리> --repo <레포루트>
+bun <스킬경로>/scripts/memory-audit.ts <메모리디렉터리> --repo <레포루트>
 ```
 
 - 구조 문제는 다섯 가지다. 인덱스가 가리키는 파일 없음, 인덱스에 빠진 파일, 깨진 frontmatter 가 있다. 없는 메모리를 가리키는 `[[링크]]` 와 겹치는 `name` 도 센다. 하나라도 있으면 exit 1 이다.

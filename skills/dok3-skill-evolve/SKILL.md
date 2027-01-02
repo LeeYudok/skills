@@ -18,7 +18,7 @@ description: 사용자 피드백이나 에이전트의 실패 사례를 이 저�
 
 ## Phase 1. 진단 및 격리
 
-1. **상태 점검**: 현재 워킹 트리가 깨끗한지(`git status -s`가 비어 있는지) 확인한다. `python3 <스킬경로>/scripts/evolve_guard.py clean` 이 같은 일을 하며, 비어 있지 않으면 exit 1 로 변경 목록을 보여 준다.
+1. **상태 점검**: 현재 워킹 트리가 깨끗한지(`git status -s`가 비어 있는지) 확인한다. `bun <스킬경로>/scripts/evolve-guard.ts clean` 이 같은 일을 하며, 비어 있지 않으면 exit 1 로 변경 목록을 보여 준다.
 2. **이슈 먼저**: 저장소 트래커에 이슈를 만든다. 본문에 피드백 원문, 고칠 스킬, 누가 판정하는지를 적는다. 이 번호를 브랜치·커밋·PR 에 쓴다.
 3. **브랜치**: `main` 에 직접 커밋하지 않는다. 진행 중인 배치 브랜치(`batch/<에이전트>-<YYYYMMDD>-<8자리 hex>`)가 있으면 거기에 얹고, 없으면 `main` 에서 새로 만든다. hex 는 `openssl rand -hex 4` 로 배치마다 새로 만든다(dok3-git-ship 과 같은 규칙 — 순번 `-2` 는 세션끼리 겹친다).
 4. **대상 읽기**: `.claude/skills/<스킬명>/SKILL.md`(옵트인 스킬은 `presets/skills/personal/.claude/skills/<스킬명>/SKILL.md`) 전체를 읽어 현재 내용을 파악한다. 설치된 프로젝트에서는 `.agents/skills/<스킬명>/SKILL.md` 가 원본이고 `.claude/skills` 는 그 링크다.
@@ -38,7 +38,7 @@ description: 사용자 피드백이나 에이전트의 실패 사례를 이 저�
 - **기존 경고 보존**: `Learned warnings`의 기존 경고는 명시적으로 무효화된 것이 아니면 삭제하지 않고 누적한다. 날짜 태그(`(YYYY-MM-DD)`)를 반드시 포함한다.
 - 편집은 `replace_file_content` 등의 정확한 파일 편집 도구를 사용해 반영한다.
 
-편집을 마치면 `python3 <스킬경로>/scripts/evolve_guard.py check <스킬명>` 으로 위 규칙을 기계적으로 확인한다.
+편집을 마치면 `bun <스킬경로>/scripts/evolve-guard.ts check <스킬명>` 으로 위 규칙을 기계적으로 확인한다.
 
 - `Learned warnings` 줄은 `- (YYYY-MM-DD) ...` 형식이어야 하고, 달력에 없는 날짜는 위반이다.
 - 기준(`--base`, 기본 `HEAD`)에 있던 경고가 사라졌으면 위반이다. 사용자가 명시적으로 무효화한 경고라면 `--allow-removal` 을 붙인다.
@@ -48,8 +48,8 @@ description: 사용자 피드백이나 에이전트의 실패 사례를 이 저�
 
 ## Phase 4. 자동 검증 (핵심 로직)
 
-문서 수정을 디스크에 반영한 직후, **반드시 저장소 테스트를 실행**하여 구조적 규약(Frontmatter, 문서 단언과 claims, 레이아웃 등)을 깨뜨리지 않았는지 기계적으로 확인한다. 이 저장소는 `scripts/dev/run-skill-tests.sh`(스킬별 테스트)와 `python3 -m unittest discover -s tests -p 'test_*.py'`(공통 규약)이고, 다른 저장소는 그 저장소의 실행기(`scripts/run_tests.sh` 등)다.
-- 테스트가 실패하면(exit code > 0), **이 스킬이 고친 파일만** 되돌린다(`git restore -- <그 스킬의 SKILL.md 경로>`). 경로 없는 `git restore .` 는 다른 변경까지 지운다. `python3 <스킬경로>/scripts/evolve_guard.py verify <스킬명>` 이 테스트 실행과 되돌리기를 한 번에 하고, 실패하면 exit 1 이다. 통과하면 편집을 그대로 둔다. 테스트 실행기를 찾지 못하면 exit 2 이고 편집도 그대로 둔다. 그다음 원인을 분석하고 다시 수정한다. 위반 상태로 다음 단계로 넘어가지 않는다.
+문서 수정을 디스크에 반영한 직후, **반드시 저장소 테스트를 실행**하여 구조적 규약(Frontmatter, 문서 단언과 claims, 레이아웃 등)을 깨뜨리지 않았는지 기계적으로 확인한다. 이 저장소는 `scripts/dev/run-skill-tests.sh`(스킬별 테스트)와 `bun test`(공통 규약)이고, 다른 저장소는 그 저장소의 실행기(`scripts/run_tests.sh` 등)다.
+- 테스트가 실패하면(exit code > 0), **이 스킬이 고친 파일만** 되돌린다(`git restore -- <그 스킬의 SKILL.md 경로>`). 경로 없는 `git restore .` 는 다른 변경까지 지운다. `bun <스킬경로>/scripts/evolve-guard.ts verify <스킬명>` 이 테스트 실행과 되돌리기를 한 번에 하고, 실패하면 exit 1 이다. 통과하면 편집을 그대로 둔다. 테스트 실행기를 찾지 못하면 exit 2 이고 편집도 그대로 둔다. 그다음 원인을 분석하고 다시 수정한다. 위반 상태로 다음 단계로 넘어가지 않는다.
 - 구조 검증과 별개로 **미니 eval**: 개선 계기가 된 것과 같은 유형의 입력으로 수정된 스킬을 실행해, 개선 전 실패했던 지점이 실제로 고쳐졌는지 전후 비교로 확인한다. (claude-scaffold 동명 스킬에서 체리픽, 2026-08-16)
 
 ## Phase 5. 리뷰 및 커밋

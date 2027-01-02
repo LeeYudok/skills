@@ -34,7 +34,7 @@ metadata:
       <프로젝트>/traceability.json <business_rules.md> --repo-root <프로젝트> [--routes <라우터 소스>]
     ```
 
-  - Vite 모드면 번들 검사 `python3 .claude/skills/dok3-frontend-build/scripts/check_bundle.py <dist>`
+  - Vite 모드면 번들 검사 `bun .claude/skills/dok3-frontend-build/scripts/check-bundle.ts <dist>`
 
 ### Phase 3. 보안 검증 (Security & Compliance)
 - **위임 대상**: `dok3-finguard`
@@ -56,12 +56,12 @@ metadata:
 
 ## 단계 증거 (Stage Evidence)
 
-단계를 마칠 때마다 증거 한 건을 JSON 에 덧붙인다. 건마다 `stage`(`planning`·`implementation`·`security`·`local-run`), `status`(`pass`/`fail`), 산출물 `artifact` 경로와 `sha256`, 돌린 게이트 명령과 `exit_code` 의 `checks` 목록을 적는다. 해시는 `check_stage_evidence.py hash <경로>` 로 구한다.
+단계를 마칠 때마다 증거 한 건을 JSON 에 덧붙인다. 건마다 `stage`(`planning`·`implementation`·`security`·`local-run`), `status`(`pass`/`fail`), 산출물 `artifact` 경로와 `sha256`, 돌린 게이트 명령과 `exit_code` 의 `checks` 목록을 적는다. 해시는 `check-stage-evidence.ts hash <경로>` 로 구한다.
 
 최종 보고 전에 검증기를 돌린다. "통과했다" 는 보고는 이 검증기가 `exit 0` 일 때만 쓴다.
 
 ```sh
-python3 .claude/skills/dok3-sdlc-orchestrator/scripts/check_stage_evidence.py <evidence.json> --root <프로젝트> --verify-files
+bun .claude/skills/dok3-sdlc-orchestrator/scripts/check-stage-evidence.ts <evidence.json> --root <프로젝트> --verify-files
 ```
 
 - 앞 단계의 마지막 기록이 `fail` 이면 뒷 단계는 `pass` 로 적을 수 없다.

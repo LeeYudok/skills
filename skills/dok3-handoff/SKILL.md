@@ -67,7 +67,7 @@ description: 세션을 끊고 다음 세션에 넘기거나, 넘겨받은 핸드
 - `## 기계 판독용 상태` 섹션이 있으면 닫힌 ```yaml 블록이 있어야 한다. 본문 안 yaml 은 같은 본문의 `작성`·`브랜치`·`HEAD` 와 맞춰 본다.
 - `next_steps` 항목마다 대조할 명령(`check`)을 적는다.
 - 값에 시크릿을 넣지 않는다. 키 이름·경로까지만 적는다.
-- 검사기는 어휘 수준(필수 키·형 변환 위험·탭)을 보고, PyYAML 이 있으면 실제로 파싱한다.
+- 검사기는 어휘 수준(필수 키·형 변환 위험·탭)을 보고, Bun 내장 YAML 파서로 실제로 파싱한다.
 
 ## 모드
 
@@ -157,14 +157,14 @@ lsof -nP -iTCP -sTCP:LISTEN | grep -E '<앱이름>|<포트>' || true
 자리표시자·ISO 8601 시각·시크릿 모양을 잡고, 시크릿은 줄 번호만 알려 준다. `exit 2` 는 입력이나 git 을 쓸 수 없었다는 뜻이며 통과가 아니다.
 
 ```bash
-python3 <스킬경로>/scripts/check_handoff.py <본문파일>.md
+bun <스킬경로>/scripts/check-handoff.ts <본문파일>.md
 ```
 
 파일 모드의 `HANDOFF.yaml` 은 짝인 `HANDOFF.md` 와 함께 본다. 이슈 본문 안 yaml 블록은 위 본문 검사가
 같이 본다.
 
 ```bash
-python3 <스킬경로>/scripts/check_handoff.py HANDOFF.yaml --yaml --pair HANDOFF.md
+bun <스킬경로>/scripts/check-handoff.ts HANDOFF.yaml --yaml --pair HANDOFF.md
 ```
 
 ### 1-3. 인프라가 있으면 이슈를 만든다
@@ -230,7 +230,7 @@ payload 는 셸에 인라인하지 말고 **파일로 만든 뒤 `--data-binary 
 
 레포에 예전 포인터 `HANDOFF.md` 가 남아 있으면 스크래치 파일의 본문을 옮기지 않는다 —
 가리키는 이슈에 내용이 다 있는지 확인한 뒤 그 레포의 이슈·MR 로 파일을 지운다. 지우기
-전에 상태를 볼 때는 `python3 <스킬경로>/scripts/check_handoff.py HANDOFF.md --as-file` 를 쓴다.
+전에 상태를 볼 때는 `bun <스킬경로>/scripts/check-handoff.ts HANDOFF.md --as-file` 를 쓴다.
 트래커 이슈가 있는데 `HANDOFF.md` 에 본문이 남아 있으면 이 검사가 실패한다.
 
 파일 모드(인프라 없음)면 1-2 에서 이미 전체 본문을 `HANDOFF.md` 에 썼다. 파일 맨 위에
@@ -335,7 +335,7 @@ yaml 이 있으면 `next_steps[0].check` 와 `meta.branch`·`meta.head` 를 아�
 조상이 아니면 위반이다.
 
 ```bash
-python3 <스킬경로>/scripts/check_handoff.py <본문파일>.md --verify-git <레포 경로>
+bun <스킬경로>/scripts/check-handoff.ts <본문파일>.md --verify-git <레포 경로>
 ```
 
 충돌하면 **실제 상태를 믿고** 이슈에 코멘트로(파일 모드면 파일에) 교정한다.
