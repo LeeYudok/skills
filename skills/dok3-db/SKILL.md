@@ -9,7 +9,7 @@ description: 엔진과 무관한 관계형 설계를 다룰 때 사용한다 —
 엔진마다 다른 동작은 엔진 스킬이 맡는다 — PostgreSQL 은 `dok3-pg`, Oracle 은
 `dok3-oracle`, SQLite 파일은 `dok3-sqlite`. 애플리케이션 코드는 각 언어 스킬이 맡는다.
 
-아래 단언 가운데 SQL 의미론에 관한 것은 `scripts/verify_db_claims.py` 가 SQLite 로
+아래 단언 가운데 SQL 의미론에 관한 것은 `scripts/verify-db-claims.ts` 가 SQLite 로
 재현한다(8장). 같은 의미론은 표준 SQL 이라 PostgreSQL·Oracle 에서도 같다. 엔진마다 갈리는
 지점은 본문에 적었다.
 
@@ -124,7 +124,7 @@ description: 엔진과 무관한 관계형 설계를 다룰 때 사용한다 —
 ## 8. 이 문서의 단언 재현
 
 ```bash
-python3 .claude/skills/dok3-db/scripts/verify_db_claims.py
+bun .claude/skills/dok3-db/scripts/verify-db-claims.ts
 ```
 
 NULL 비교, `NOT IN`, `UNIQUE` 와 NULL, DB 제약, FK 인덱스, 함수 조건, N+1, 오프셋·커서

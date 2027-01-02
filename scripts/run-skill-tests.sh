@@ -27,14 +27,18 @@ done
 for skill in "${skills[@]+"${skills[@]}"}"; do
   name="$(basename "$skill")"
   # 테스트 파일이 없는 스킬은 건너뛴다 — unittest discover 는 0건을 실패(exit 5)로 본다
-  has_py=0; has_go=0
+  has_py=0; has_ts=0; has_go=0
   compgen -G "$skill/tests/test_*.py" >/dev/null && has_py=1
+  compgen -G "$skill/tests/*.test.ts" >/dev/null && has_ts=1
   [[ -f "$skill/go/go.mod" ]] && has_go=1
-  [[ $has_py -eq 1 || $has_go -eq 1 ]] || continue
+  [[ $has_py -eq 1 || $has_ts -eq 1 || $has_go -eq 1 ]] || continue
   echo "=== $name"
   ok=1
   if [[ $has_py -eq 1 ]]; then
     (cd "$REPO_ROOT" && "$PY" -m unittest discover -s "$skill/tests/" -t "$skill/tests/") || ok=0
+  fi
+  if [[ $has_ts -eq 1 ]]; then
+    (cd "$REPO_ROOT" && bun test "$skill/tests") || ok=0
   fi
   if [[ $has_go -eq 1 ]]; then
     if command -v go >/dev/null 2>&1; then

@@ -35,7 +35,5 @@ jobs:
         run: |
           node --version
           bun --version
-          python3 -m unittest discover \
-            -s skills/dok3-typescript/tests \
-            -t skills/dok3-typescript/tests -v 2>&1 | tee out.txt
-          ! grep -qi skipped out.txt
+          bun test skills/dok3-typescript/tests 2>&1 | tee out.txt
+          ! grep -qE '\(skip\)|[1-9][0-9]* skip' out.txt

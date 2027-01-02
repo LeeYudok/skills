@@ -53,7 +53,7 @@ jobs:
       - name: skill tests
         run: scripts/run-skill-tests.sh
       - name: skill manifest
-        run: python3 -m unittest discover -s tests -p test_skills_manifest.py
+        run: bun test tests/skills-manifest.test.ts
       - name: installer tests
         run: bash tests/test_install_skills.sh
       # 발동 평가 실행기의 집계만 본다. 모델은 부르지 않는다(스텁) (#335)

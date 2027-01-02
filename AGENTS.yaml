@@ -20,7 +20,7 @@ meta:
 
 environments:
   local:
-    toolchain: {python: 'python3 stdlib', shell: bash}
+    toolchain: {bun: 'bun test/run', python: 'python3 stdlib', shell: bash}
   ci:
     runner: 'GitHub Actions ubuntu-latest'
 
@@ -67,7 +67,7 @@ nodes:
   path: scripts/run-trigger-eval.sh
 - id: skill-tests
   type: bash-script
-  label: 'Runs each skill tests/test_*.py with unittest and go/ with go test, one skill at a time'
+  label: 'Runs each skill tests/test_*.py with unittest, tests/*.test.ts with bun test, and go/ with go test, one skill at a time'
   path: scripts/run-skill-tests.sh
 - id: ci-test
   type: github-workflow

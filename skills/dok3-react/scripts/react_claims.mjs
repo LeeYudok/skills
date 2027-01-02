@@ -1,5 +1,5 @@
 // SKILL.md 의 React 단언을 실제 react@19 로 재현한다 (이슈 #201).
-// verify_react_claims.py 가 임시 디렉터리에 설치한 뒤 `node react_claims.mjs <시나리오>` 로 부른다.
+// verify-react-claims.ts 가 임시 디렉터리에 설치한 뒤 `node react_claims.mjs <시나리오>` 로 부른다.
 // 시나리오는 관찰값을 JSON 한 줄로 출력할 뿐 판정하지 않는다 — 판정은 파이썬 EXPECT 한 곳이다.
 import { JSDOM } from 'jsdom'
 
