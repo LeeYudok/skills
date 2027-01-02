@@ -9,7 +9,7 @@ PostgreSQL 엔진 고유 동작과 공유 클러스터 운영이 대상이다. �
 설계(정규화·키·NULL·제약·쿼리 원칙·트랜잭션 경계·마이그레이션 단계)는 `dok3-db`,
 SQLite 파일 문제는 `dok3-sqlite` 가 맡는다. 여기서는 그 원칙을 반복하지 않는다.
 
-엔진 동작에 관한 단언은 `scripts/verify_pg_claims.py` 가 일회용 서버에서 재현한다.
+엔진 동작에 관한 단언은 `scripts/verify-pg-claims.ts` 가 일회용 서버에서 재현한다.
 아래 관찰값은 PostgreSQL 17.11 에서 얻었다 (2026-10-04 실측). 버전을 올리면 다시 돌린다.
 
 ## 1. 타입
@@ -140,7 +140,7 @@ FROM pg_stat_user_tables ORDER BY n_dead_tup DESC LIMIT 10;
 ```bash
 podman run -d --rm --name ydpg-verify -e POSTGRES_PASSWORD=verify postgres:17
 YD_PG_PSQL='podman exec -i ydpg-verify psql -U postgres' \
-  python3 .claude/skills/dok3-pg/scripts/verify_pg_claims.py
+  bun .claude/skills/dok3-pg/scripts/verify-pg-claims.ts
 podman stop ydpg-verify
 ```
 
