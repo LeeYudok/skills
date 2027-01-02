@@ -7,7 +7,10 @@
  * 각 check_* 함수는 관찰값 객체를 돌려줄 뿐 판정하지 않는다. 판정은 EXPECT 한 곳에 있고,
  * 테스트(tests/sqlite-claims.test.ts)도 같은 함수를 불러 같은 관찰값을 검사한다.
  */
-import { Database } from "bun:sqlite";
+import { constants, Database } from "bun:sqlite";
+
+const OPEN_RO_URI = constants.SQLITE_OPEN_READONLY | constants.SQLITE_OPEN_URI;
+const OPEN_RW_URI = constants.SQLITE_OPEN_READWRITE | constants.SQLITE_OPEN_CREATE | constants.SQLITE_OPEN_URI;
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, unlinkSync } from "node:fs";
@@ -53,7 +56,7 @@ function makeDb(path: string, wal = false): void {
 export function checkRoRejectsWrite(d: string): Obs {
   const dbPath = join(d, "app.db");
   makeDb(dbPath);
-  const db = new Database(roUri(dbPath), { readonly: true });
+  const db = new Database(roUri(dbPath), OPEN_RO_URI);
   let writeError = "";
   try {
     db.exec("DELETE FROM t");
@@ -69,7 +72,7 @@ export function checkRoLeavesOriginal(d: string): Obs {
   const dbPath = join(d, "app.db");
   makeDb(dbPath);
   const before = sha(dbPath);
-  const db = new Database(roUri(dbPath), { readonly: true });
+  const db = new Database(roUri(dbPath), OPEN_RO_URI);
   db.query("SELECT * FROM t WHERE x > ?").all(1);
   db.query("SELECT count(*) AS c FROM t").get();
   db.close();
@@ -82,7 +85,7 @@ export function checkRoWalWithoutShm(d: string): Obs {
   const before = sha(dbPath);
   let openError = "";
   try {
-    const db = new Database(roUri(dbPath), { readonly: true });
+    const db = new Database(roUri(dbPath), OPEN_RO_URI);
     try {
       db.query("SELECT count(*) AS c FROM t").get();
     } finally {
@@ -93,7 +96,7 @@ export function checkRoWalWithoutShm(d: string): Obs {
   }
   const roSidecars = sidecars(dbPath);
   unlinkSidecars(dbPath);
-  const imm = new Database(`${roUri(dbPath)}&immutable=1`, { readonly: true });
+  const imm = new Database(`${roUri(dbPath)}&immutable=1`, OPEN_RO_URI);
   const immRows = (imm.query("SELECT count(*) AS c FROM t").get() as { c: number }).c;
   imm.close();
   return {
@@ -122,7 +125,7 @@ export function checkUriQuestionMark(d: string): Obs {
   makeDb(dbPath);
   let rawError = "";
   try {
-    const raw = new Database(`file:${dbPath}?mode=ro`, { create: true });
+    const raw = new Database(`file:${dbPath}?mode=ro`, OPEN_RW_URI);
     try {
       raw.query("SELECT count(*) AS c FROM t").get();
     } finally {
@@ -134,7 +137,7 @@ export function checkUriQuestionMark(d: string): Obs {
   const stray = readdirSync(d)
     .filter((name) => name !== "a?b")
     .sort();
-  const enc = new Database(roUri(dbPath), { readonly: true });
+  const enc = new Database(roUri(dbPath), OPEN_RO_URI);
   const rows = (enc.query("SELECT count(*) AS c FROM t").get() as { c: number }).c;
   enc.close();
   return { raw_error: rawError, stray_files: stray, encoded_rows: rows };
@@ -226,7 +229,10 @@ export function checkBusyTimeout(d: string): Obs {
   const lockFile = join(d, "holder.ready");
   const releasedFile = join(d, "holder.released");
   const holderScript = `
-    import { Database } from "bun:sqlite";
+    import { constants, Database } from "bun:sqlite";
+
+const OPEN_RO_URI = constants.SQLITE_OPEN_READONLY | constants.SQLITE_OPEN_URI;
+const OPEN_RW_URI = constants.SQLITE_OPEN_READWRITE | constants.SQLITE_OPEN_CREATE | constants.SQLITE_OPEN_URI;
     import { writeFileSync } from "node:fs";
     const [dbPath, readyPath, releasedPath] = process.argv.slice(1);
     const db = new Database(dbPath);
