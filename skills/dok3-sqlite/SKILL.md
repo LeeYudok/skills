@@ -153,7 +153,7 @@ pattern := "%" + r.Replace(query) + "%"
 ## 9. 이 문서의 단언 재현
 
 ```bash
-python3 .claude/skills/dok3-sqlite/scripts/verify_sqlite_claims.py
+bun .claude/skills/dok3-sqlite/scripts/verify-sqlite-claims.ts
 ```
 
 위 단언 가운데 엔진 동작에 관한 것(읽기 전용 쓰기 거부, 곁 파일, `?` 경로, WAL 백업, 연결별

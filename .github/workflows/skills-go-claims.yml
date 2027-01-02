@@ -26,10 +26,11 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.26"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.2"
       - name: Reproduce documented Go claims
         run: |
           go version
-          python3 -m unittest discover \
-            -s skills/dok3-go/tests \
-            -t skills/dok3-go/tests -v 2>&1 | tee out.txt
-          ! grep -qi skipped out.txt
+          bun test skills/dok3-go/tests 2>&1 | tee out.txt
+          ! grep -qE '\(skip\)|[1-9][0-9]* skip' out.txt

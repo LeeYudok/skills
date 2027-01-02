@@ -50,4 +50,4 @@ TypeScript의 정적 보장이 실제 실행 데이터에도 성립하는지 확
 - [TypeScript `strict`](https://www.typescriptlang.org/tsconfig/strict), [`exactOptionalPropertyTypes`](https://www.typescriptlang.org/tsconfig/exactOptionalPropertyTypes.html), [`noUncheckedIndexedAccess`](https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html)
 - [Bun TypeScript](https://bun.sh/docs/typescript), [Bun bundler](https://bun.sh/docs/bundler) — Bun의 변환·번들은 타입 검사를 대신하지 않는다.
 - [Bun TypeScript 6 and 7](https://bun.sh/docs/typescript-6) — TS 6/7 의 `compilerOptions.types` 기본값 변경과 `"types": ["bun"]` 설정
-- 위 단언은 `scripts/verify_typescript_claims.py` 가 typescript 7.0.2 · bun 1.4.2 에서 재현한다(2026-10-05). 재현이 문서와 다르면 문서를 고친다.
+- 위 단언은 `scripts/verify-typescript-claims.ts` 가 typescript 7.0.2 · bun 1.4.2 에서 재현한다(2026-10-05). 재현이 문서와 다르면 문서를 고친다.

@@ -155,15 +155,15 @@ useEffect(() => {
 ## 11. 이 문서의 단언 재현
 
 ```bash
-YD_REACT_VERIFY=1 python3 -m unittest discover -s .claude/skills/dok3-react/tests -t .claude/skills/dok3-react/tests -v
-python3 .claude/skills/dok3-react/scripts/verify_react_claims.py   # 같은 단언을 한 번에 출력
+YD_REACT_VERIFY=1 bun test .claude/skills/dok3-react/tests
+bun .claude/skills/dok3-react/scripts/verify-react-claims.ts   # 같은 단언을 한 번에 출력
 ```
 
 위 단언 가운데 런타임 동작에 관한 것을 jsdom 으로 재현한다. 파생 상태, StrictMode, 비동기 경합, `key`,
 렌더 중 컴포넌트 정의, `ref` prop, `use()`, `useActionState`, 이스케이프, `useDeferredValue`, `memo`,
 훅 린트가 대상이다. 임시 디렉터리에 고정 버전 `react@19.3.0` 등을 `npm install` 해서 쓴다. 네트워크가 필요해서 `YD_REACT_VERIFY=1` 일 때만 돌고,
 없으면 사유와 함께 건너뛴다. CI 는 `.github/workflows/react-claims.yml` 이 건너뜀을 실패로 친다.
-React 를 올린 뒤 `scripts/verify_react_claims.py` 의 `PINNED` 를 바꿔 돌려 보고, 다르면 문서를 고친다.
+React 를 올린 뒤 `scripts/verify-react-claims.ts` 의 `PINNED` 를 바꿔 돌려 보고, 다르면 문서를 고친다.
 단언과 테스트의 대응은 `tests/claims.json` 이 갖는다.
 
 ## Learned warnings

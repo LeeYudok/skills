@@ -266,7 +266,7 @@ AI 에이전트가 코딩하면 문서 규칙은 모델마다 지켜지는 정�
 ## 11. 이 문서의 단언 재현
 
 ```bash
-python3 .claude/skills/dok3-go/scripts/verify_go_claims.py
+bun .claude/skills/dok3-go/scripts/verify-go-claims.ts
 ```
 
 위 단언 가운데 툴체인 동작에 관한 것(typed nil, `%w`/`%v`, 루프 변수, ServeMux, `go:embed`,

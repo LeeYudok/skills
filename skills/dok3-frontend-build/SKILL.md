@@ -102,7 +102,7 @@ Vite 의 `resolve.alias` 와 tsconfig `paths` 는 **둘 다** 필요하다. 하�
 - 이미지·아이콘은 npm 번들 또는 로컬 파일. 원격 URL placeholder 금지.
 - 분석·에러수집 SDK 가 딸려오지 않았는지 본다.
 
-`scripts/check_bundle.py` 가 산출물을 훑어 외부 출처·소스맵을 잡아낸다(§6).
+`scripts/check-bundle.ts` 가 산출물을 훑어 외부 출처·소스맵을 잡아낸다(§6).
 
 ## 4. 다른 언어 바이너리에 내장할 때 (go:embed 등)
 
@@ -149,7 +149,7 @@ doksam 프로젝트의 UI 표준·토큰·컴포넌트 선택은 `dok3-doksam-ui
 ## 6. 검증
 
 ```bash
-python3 <스킬경로>/scripts/check_bundle.py <dist 경로>
+bun <스킬경로>/scripts/check-bundle.ts <dist 경로>
 ```
 
 산출물에서 다음을 잡아 `파일:줄` 로 보고하고, 위반이 있으면 exit 1 이다.
@@ -180,7 +180,7 @@ python3 <스킬경로>/scripts/check_bundle.py <dist 경로>
 ## 7. 완료 조건
 
 - `pnpm build`(또는 해당 스크립트) 성공, 타입체크 통과
-- `check_bundle.py` 통과 (외부 URL·소스맵·예산)
+- `check-bundle.ts` 통과 (외부 URL·소스맵·예산)
 - 내장 배포면: 빌드 순서가 문서·스크립트에 반영됐고, 자리표시자 추적 상태를 확인했다
 - 락파일과 `package.json` 이 같은 커밋에 있다
 - 예산을 넘겼으면 원인을 지목해 보고한다
