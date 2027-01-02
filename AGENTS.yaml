@@ -136,4 +136,4 @@ policies:
   ssot: 'This repo is the only place to edit skills and their agent sources. agents-scaffold and dotfiles consume it.'
   layout: 'Skills are flat under skills/<name>/ and grouped only in skills.yaml (#272). Agent sources live in .claude/agents/ and presets/skills/personal/.claude/agents/. agents-scaffold syncs these paths.'
   links: 'Runtime entries link to .skills-dist/skills/<name>, which is a folder link to the source skill. SKILL.md must stay a real file (Codex skips a symlinked SKILL.md).'
-  commits: 'Agent commits use -c user.name=claude-ai -c user.email=claude-ai@doksam.com; subject [<model>] <type>: <desc> (#N); no Co-Authored-By line.'
+  commits: 'Agent commit authors follow the GitHub table in skills/dok3-git-ship/SKILL.md section 0 (Claude: -c user.name=Claude -c user.email=noreply@anthropic.com); subject [<model>] <type>: <desc> (#N); no Co-Authored-By line.'
