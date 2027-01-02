@@ -14,6 +14,18 @@ Go 코드가 대상이다. SQL·스키마는 `dok3-db` 와 엔진별 스킬(`dok
 레포 지침(AGENTS.md)이 순수 Go·zero-dependency·Rust 포팅을 선언하면 §10 프로필이 이 문서의
 다른 권고(§2 의 `context`·`errgroup` 등)보다 우선한다.
 
+## 필요할 때 참고할 로컬 Go 문서
+
+언어 규칙이나 구현 관례를 확인하거나 `manual_search` 결과에 설명이 더 필요할 때,
+별도의 로컬 문서 폴더(예: `LOCAL_DOCS_DIR=/path/to/docs`, 프로젝트·개인 지침에 지정된 경로)가
+연결돼 있으면 `$LOCAL_DOCS_DIR/go/`에서 아래 목차를 열고 관련 절만 읽는다.
+
+- 언어 규칙과 문법은 `spec/SUMMARY.md`(한글), Go 관용구와 예제는 `effective-go/SUMMARY.md`(한글)에서 찾는다.
+- 표준 라이브러리 API와 명령 옵션은 `official/llms.txt`에서 해당 패키지나 명령을 찾아 원문을 확인한다.
+
+로컬 문서가 없으면 `manual_search`나 공식 문서를 따른다. 문서와 프로젝트의 Go 버전이 다르면
+`go.mod`에 명시된 버전에서 쓸 수 있는지 확인한다.
+
 ## 1. 에러
 
 - **감싸서 올린다.** `fmt.Errorf("%s 열기 실패: %w", path, err)` — `%w` 여야

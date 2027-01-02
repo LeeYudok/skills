@@ -7,6 +7,18 @@ description: TypeScript 코드를 작성·리뷰할 때 타입 경계, 비동기
 
 TypeScript의 정적 보장이 실제 실행 데이터에도 성립하는지 확인한다. 기존 프로젝트의 런타임·프레임워크·배포 방식을 유지하고, 이번 변경과 관계없는 전면 리팩터링은 하지 않는다. 패키지·번들 설정은 `dok3-frontend-build`, React 상태와 컴포넌트는 `dok3-react`가 맡는다.
 
+## 필요할 때 참고할 로컬 문서
+
+언어 규칙·`tsconfig` 옵션·Bun API를 확인하거나 `manual_search` 결과에 설명이 더 필요할 때,
+별도의 로컬 문서 폴더(예: `LOCAL_DOCS_DIR=/path/to/docs`, 프로젝트·개인 지침에 지정된 경로)가
+연결돼 있으면 해당 폴더의 색인을 열고 필요한 절만 읽는다.
+
+- TypeScript (`$LOCAL_DOCS_DIR/typescript/`): `llms.txt`에서 주제를 찾고, 옵션 상세는 `tsconfig/options/<옵션>.md`, 버전별 기본값 변경과 폐기 옵션은 `release-notes/TypeScript-<버전>.md`에서 확인한다.
+- Bun (`$LOCAL_DOCS_DIR/bun/`): `llms.txt`에서 주제를 찾고, TS 설정·타입 체크는 `typescript.md`·`typescript-6.md`·`runtime/check.md`, 번들러는 `bundler/`에서 확인한다.
+
+로컬 문서가 없으면 `manual_search`나 공식 문서를 따른다. 문서와 프로젝트의 TS·Bun 버전이 다르면
+`package.json`·`tsconfig.json`에 명시된 버전에서 쓸 수 있는지 확인한다.
+
 ## 데이터 경계
 
 - `fetch().json()`, JSONP 콜백, `JSON.parse`, `localStorage`, DOM의 `dataset`은 타입이 붙어 보여도 외부 값이다. 입력을 `unknown`으로 받고 실제 사용하는 필드의 존재·타입·허용 범위를 확인한 뒤 도메인 타입으로 좁힌다. 실패 시 화면 상태나 저장 데이터가 어떻게 되는지도 정한다.
@@ -23,6 +35,7 @@ TypeScript의 정적 보장이 실제 실행 데이터에도 성립하는지 확
 ## Bun·TypeScript 확인
 
 - Bun의 TS 실행·`bun build`는 타입 검사를 하지 않는다. 변경한 프로젝트의 `tsconfig.json`으로 `tsc --noEmit`을 별도로 실행하고, 브라우저 산출물은 `--target browser`로 만든다. 코드 작성과 빌드/패키징 책임은 구분한다. `bun build`의 기본 target 도 `browser`라 같은 결과지만, 산출물 용도를 드러내려고 명시한다. TypeScript 7 은 `tsconfig.json` 이 있는 폴더에서 파일을 직접 지정하면(`tsc --noEmit a.ts`) TS5112 로 거부하므로 `tsc --noEmit -p <tsconfig>`로 돌린다.
+- TypeScript 6.0·7.0부터 `compilerOptions.types` 기본값이 빈 배열로 바뀌어 `@types/*`가 자동 포함되지 않는다. Bun 프로젝트에서는 `@types/bun`을 설치하고 `tsconfig.json`에 `"types": ["bun"]`을 명시한다(다른 `@types/*` 패키지도 필요 시 함께 나열). `bun check`는 TypeScript 7.1 동작을 따르므로 프로젝트의 TS 버전과 차이가 있는지 확인한다.
 - `strict`를 기준으로 보되 기존 브라우저 대상 `lib`, `moduleResolution`, TS 버전을 확인하고 필요한 설정만 추가한다. Bun 런타임 API를 브라우저 번들에 섞지 않는다.
 - 타입 검사와 빌드 후 실제 화면에서 변경한 경로를 확인한다. 외부 데이터 경계를 바꿨다면 정상·누락·오형식 입력 중 실제 위험을 드러내는 사례를 검증한다. 구현을 그대로 복제하는 테스트는 만들지 않는다.
 
@@ -36,4 +49,5 @@ TypeScript의 정적 보장이 실제 실행 데이터에도 성립하는지 확
 
 - [TypeScript `strict`](https://www.typescriptlang.org/tsconfig/strict), [`exactOptionalPropertyTypes`](https://www.typescriptlang.org/tsconfig/exactOptionalPropertyTypes.html), [`noUncheckedIndexedAccess`](https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html)
 - [Bun TypeScript](https://bun.sh/docs/typescript), [Bun bundler](https://bun.sh/docs/bundler) — Bun의 변환·번들은 타입 검사를 대신하지 않는다.
+- [Bun TypeScript 6 and 7](https://bun.sh/docs/typescript-6) — TS 6/7 의 `compilerOptions.types` 기본값 변경과 `"types": ["bun"]` 설정
 - 위 단언은 `scripts/verify_typescript_claims.py` 가 typescript 7.0.2 · bun 1.4.2 에서 재현한다(2026-10-05). 재현이 문서와 다르면 문서를 고친다.
