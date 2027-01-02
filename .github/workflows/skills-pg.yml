@@ -43,11 +43,12 @@ jobs:
         run: |
           psql --version
           $YD_PG_PSQL -At -c 'SHOW server_version'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.2"
       - name: Reproduce documented claims
-        run: python3 skills/dok3-pg/scripts/verify_pg_claims.py
+        run: bun skills/dok3-pg/scripts/verify-pg-claims.ts
       - name: Claim tests (no skips allowed)
         run: |
-          python3 -m unittest discover \
-            -s skills/dok3-pg/tests \
-            -t skills/dok3-pg/tests -v 2>&1 | tee test.log
-          ! grep -q 'skipped' test.log
+          bun test skills/dok3-pg/tests 2>&1 | tee test.log
+          ! grep -qE '\(skip\)|[1-9][0-9]* skip' test.log

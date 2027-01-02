@@ -9,7 +9,7 @@ Oracle Database **엔진 고유의 문제**가 대상이다. 정규화·인덱�
 `dok3-db`, PostgreSQL 운영은 `dok3-pg` 가 맡는다.
 
 이 문서는 다른 엔진, 특히 PostgreSQL 에 익숙한 사람이 Oracle 에서 **조용히 틀리는 지점**만
-담는다. 단언 대부분은 `scripts/verify_oracle_claims.py` 가 실제 Oracle 에서 재현한다
+담는다. 단언 대부분은 `scripts/verify-oracle-claims.ts` 가 실제 Oracle 에서 재현한다
 (10장). "실측" 이라고 적은 항목은 2026-10-04 에 확인한 값이다. 대상은 Oracle AI Database
 26ai Free 23.26.3 이다(`compatible=23.6.0`, 문자셋 AL32UTF8).
 
@@ -171,7 +171,7 @@ podman run -d --rm --name ydora-verify -e ORACLE_PASSWORD=verify \
   docker.io/gvenzl/oracle-free:23-slim-faststart
 # 로그에 DATABASE IS READY TO USE! 가 나올 때까지 기다린다
 export YD_ORACLE_SQLPLUS="podman exec -i ydora-verify sqlplus -S -L system/verify@//localhost/FREEPDB1"
-python3 .claude/skills/dok3-oracle/scripts/verify_oracle_claims.py
+bun .claude/skills/dok3-oracle/scripts/verify-oracle-claims.ts
 podman stop ydora-verify
 ```
 
